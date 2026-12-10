@@ -1521,9 +1521,6 @@ a.buy{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 .pl-meta{font-size:12.5px;color:var(--text-dim)}
 .pl-exp{font:700 11px var(--font-mono);color:var(--ink);background:var(--gold);border-radius:3px;padding:0 5px;margin-right:6px}
 .pl-why{font-size:12.5px;color:var(--text-dim);display:flex;gap:8px;align-items:baseline}
-.pl-st{font:700 10.5px var(--font-mono);padding:1px 6px;border-radius:4px}
-.pl-st.ready{background:var(--teal);color:var(--ink)}
-.pl-st.wait{background:var(--part-bg);color:var(--part-text);border:1px solid var(--part)}
 .rl-job{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
 .rl-job-body{flex:1;min-width:0}
 .rj-card .rl-panel{margin-top:6px}
@@ -1630,7 +1627,6 @@ body.maint-locked > :not(#maint-lock){display:none !important}
 :root[data-theme="daylight"] .tm-import-panel{border-radius:6px}
 :root[data-theme="daylight"] .tab-btn{border-radius:5px 5px 0 0}
 :root[data-theme="daylight"] .rj-job.on{color:#fff}
-:root[data-theme="daylight"] .pl-st.ready{color:#fff}
 
 /* ---- Lunar night (12 Nov 2026): replaces Poetic's navy-and-gold, which read as
    a stock AI palette. A violet-tinted night sky with a moonstone accent and a pale

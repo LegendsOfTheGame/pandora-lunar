@@ -9,10 +9,15 @@
    repeatable, tribe, sort key, duty unlock) and DUTIES (duties.js). A quest is
    available when its prerequisites are done (any one when join is 2), no lock
    quest is done, it is not repeatable, tribal, seasonal or for another Grand
-   Company, and only one starting-city opener counts. */
+   Company, and only one starting-city opener counts.
+   Tales of Milestones 4.0 and later sends its own list in the export ("nextSteps"),
+   worked out from the live game with these same rules. That list is shown as sent,
+   so both show the same steps; the rules below are for older exports. */
 const PL_EXP = ['ARR', 'HW', 'SB', 'ShB', 'EW', 'DT'];
 const PL_CLASS_JOB = {Gladiator:'Paladin', Marauder:'Warrior', Conjurer:'White Mage', Arcanist:'Summoner', Pugilist:'Monk', Lancer:'Dragoon', Archer:'Bard', Rogue:'Ninja', Thaumaturge:'Black Mage'};
 const PL_GC = ['Maelstrom', 'Twin Adder', 'Immortal Flames'];
+const PL_TANKS = ['Paladin', 'Warrior', 'Dark Knight', 'Gunbreaker'], PL_HEALERS = ['White Mage', 'Scholar', 'Astrologian', 'Sage'];
+const PL_LIMITED = ['Blue Mage', 'Beastmaster'];
 const PL_HE = /\((Extreme|Savage|Unreal|Ultimate)\)|Minstrel's Ballad|^The Minstrel/;
 let PL_G = null;
 function plGraph(){
@@ -42,9 +47,17 @@ function plView(c){
   const lv = JSON.stringify([c.combat, c.craft, c.gather]);
   const hit = PL_CACHE.get(c);
   if(hit && hit.tc === c.tmCollections && hit.lv === lv) return hit.view;
-  const view = buildPlView(c);
+  const view = sentPlView(c) || buildPlView(c);
   PL_CACHE.set(c, {tc: c.tmCollections, lv, view});
   return view;
+}
+/* The steps the plugin sent, or null when the export has none. */
+function sentPlView(c){
+  const sent = (c.tmCollections || {}).nextSteps;
+  if(!Array.isArray(sent)) return null;
+  const text = v => typeof v === 'string' ? v : '';
+  const steps = sent.filter(s => s && text(s.title)).map(s => ({kind: text(s.kind), title: s.title, exp: PL_EXP[s.ex] || '', meta: text(s.meta), why: text(s.why)}));
+  return steps.length ? {steps} : null;
 }
 function buildPlView(c){
   const {G, Q, byName, dutyUnlock, openers} = plGraph();
@@ -70,29 +83,28 @@ function buildPlView(c){
   const levels = Object.assign({}, c.combat, c.craft, c.gather);
   const jobOf = g => { const n = g.replace(/ Quests$/, ''); return PL_CLASS_JOB[n] || n; };
   const jobLv = g => { const j = jobOf(g); return j in levels ? Math.floor(levels[j]) : null; };
-  const brick = (kind, r, opts = {}) => {
-    let wait = '';
-    if(opts.job){ const lv = jobLv(r[5]); if(lv !== null && lv < r[8]) wait = `Needs Lv ${r[8]}. ${jobOf(r[5])} is ${lv}.`; }
-    return {kind, title: plClean(r[1]), exp: PL_EXP[r[2]] || '', meta: [r[5], r[9], 'Lv ' + r[8]].filter(Boolean).join(' · '), ready: !wait, why: wait || 'You can pick it up now.'};
-  };
+  const best = jobs => Math.max(0, ...jobs.map(j => Math.floor((c.combat || {})[j]) || 0));
+  const brick = (kind, r, lv, label) => ({kind, title: plClean(r[1]), exp: PL_EXP[r[2]] || '', meta: [r[5], r[9], 'Lv ' + r[8]].filter(Boolean).join(' · '),
+    why: lv < r[8] ? `Needs Lv ${r[8]}. ${label} is ${lv}.` : `Level ${r[8]} reached.`});
   const steps = [];
   const AV = G.filter(available);
   const msq = AV.filter(r => r[3].startsWith('Main Scenario')).sort(byOrder)[0];
-  if(msq) steps.push(brick('Main scenario', msq));
-  for(const [n, label] of [['Dreams of a New Day', 'Battle Mentor · tank role quests'], ['An Antidote for Anarchy', 'Battle Mentor · healer role quests']]){
-    const q = byName.get(n); if(!q || done.has(q[0])) continue; const s = nextStepTo(q[0]); if(s) steps.push(brick(label, s)); }
+  if(msq) steps.push(brick('Main Scenario', msq, best(Object.keys(c.combat || {}).filter(j => !PL_LIMITED.includes(j))), 'Combat job'));
+  for(const [n, label, jobs, role] of [['Dreams of a New Day', 'Battle Mentor: tank role quests', PL_TANKS, 'Tank'], ['An Antidote for Anarchy', 'Battle Mentor: healer role quests', PL_HEALERS, 'Healer']]){
+    const q = byName.get(n); if(!q || done.has(q[0])) continue; const s = nextStepTo(q[0]); if(s) steps.push(brick(label, s, best(jobs), role)); }
   const dDone = ownedSet(c, 'dutiesDone');
   const ready = (window.DUTIES || []).filter(d => d[10] && d[3] <= 5 && !dDone.has(d[0]) && !PL_HE.test(d[1]) && d[2] !== 'Ultimate Raids'
       && ['Dungeons', 'Trials', 'Raids', 'Guildhests'].includes(d[2]))
     .map(d => ({d, uq: d[6] >= 65536 && d[6] < 131072 ? d[6] - 65536 : dutyUnlock.get(d[0])}))
     .filter(x => x.uq && done.has(x.uq)).sort((a, b) => a.d[3] - b.d[3] || a.d[9] - b.d[9]);
-  const duty = d => ({kind: 'Encounters · clear next', title: d[1], exp: PL_EXP[d[3]], meta: d[2] + ' · Lv ' + d[8], ready: true, why: 'Unlocked. Queue for it in the Duty Finder.'});
+  const duty = d => ({kind: 'Duties', title: d[1], exp: PL_EXP[d[3]], meta: d[2] + ' · Lv ' + d[8], why: 'Unlock quest done. Not cleared yet.'});
   if(ready.length) steps.push(duty(ready[0].d));
   const held = heldRelics(c) || {};
   for(const k of ['ZD', 'AN', 'EU', 'RS', 'MV', 'PH']){
     const line = held[k]; if(!line || typeof RELIC_STAGES === 'undefined' || !RELIC_STAGES[k]) continue;
-    for(const [job, st] of Object.entries(line)){ const L = RELIC_STAGES[k], nx = L.stages[st + 1];
-      if(nx) steps.push({kind: 'Relic · ' + L.name, title: nx[0], exp: job, meta: 'Now ' + L.stages[st][0], ready: true, why: 'The next stage of this line.'}); }
+    // One step for each line: the weapon that is furthest along and not finished.
+    const L = RELIC_STAGES[k], top = Object.entries(line).filter(([, st]) => L.stages[st + 1]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+    if(top) steps.push({kind: 'Relic: ' + L.name, title: L.stages[top[1] + 1][0], exp: '', meta: `${top[0]} - now ${L.stages[top[1]][0]}`, why: 'The next stage after the one you hold.'});
   }
   const perJob = new Map(); for(const r of AV.filter(r => r[3] === 'Class & Job Quests').sort(byOrder)) if(!perJob.has(r[5])) perJob.set(r[5], r);
   const lines = [];
@@ -100,7 +112,7 @@ function buildPlView(c){
     const want = G.filter(r => r[5] === genre && !done.has(r[0]) && !doneNames.has(r[1]) && r[8] <= lv && !r[15]).sort(byOrder)[0];
     if(want) lines.push(nextStepTo(want[0]) || want); }
   lines.sort(byOrder);
-  const jobStep = r => brick('Job line · ' + jobOf(r[5]), r, {job: true});
+  const jobStep = r => brick('Job quests: ' + jobOf(r[5]), r, jobLv(r[5]) || 0, jobOf(r[5]));
   if(lines[0]) steps.push(jobStep(lines[0]));
   // Second pass, so "Show 5 more" can fill two rows: the next duties and job quests.
   // It takes duties first, then job quests, until there are 10.
@@ -112,7 +124,7 @@ const NextSteps = {
   props: ['state'],
   setup(props){
     // 5 next steps, one full row; "Show 5 more" gives 10, two full rows (tester's
-    // feedback, 12 Nov 2026: 7 cards leave a ragged row). Steps are in priority order.
+    // feedback, 12 Nov 2026: 7 cards leave a ragged row).
     const more = Vue.ref(false);
     const view = Vue.computed(() => { props.state.tick; const c = getChar(props.state.cid); return c ? plView(c) : null; });
     const shown = Vue.computed(() => view.value ? view.value.steps.slice(0, more.value ? 10 : 5) : []);
@@ -125,13 +137,13 @@ const NextSteps = {
   template: `
     <div v-if="!view" class="empty-hint">Import Copy everything from Tales of Milestones to see the next step for each goal.</div>
     <template v-else>
-      <p class="pl-lede">One next step for each goal you are working on.</p>
+      <p class="pl-lede">Some things you could do next. These are suggestions, in no order of importance.</p>
       <div class="pl-grid">
         <div v-for="(s, i) in shown" :key="i" class="pl-card">
           <div class="pl-kind">{{ s.kind }}</div>
           <div class="pl-title">{{ s.title }}</div>
-          <div class="pl-meta"><span class="pl-exp" :class="'exp-' + s.exp">{{ s.exp }}</span>{{ s.meta }}</div>
-          <div class="pl-why"><span class="pl-st" :class="s.ready ? 'ready' : 'wait'">{{ s.ready ? 'READY' : 'WAITING' }}</span>{{ s.why }}</div>
+          <div class="pl-meta"><span v-if="s.exp" class="pl-exp" :class="'exp-' + s.exp">{{ s.exp }}</span>{{ s.meta }}</div>
+          <div class="pl-why">{{ s.why }}</div>
         </div>
       </div>
       <button v-if="view.steps.length > 5" type="button" class="edit-btn pl-more" @click="more = !more">{{ more ? 'Show 5' : 'Show ' + Math.min(5, view.steps.length - 5) + ' more' }}</button>

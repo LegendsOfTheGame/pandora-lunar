@@ -56,13 +56,15 @@ function applyTmCollections(p, c){
   const src = tmCollectionsOf(p);
   if(!src) return false;
   const lists = {};
-  Object.keys(src).forEach(k => { if(Array.isArray(src[k])) lists[k] = src[k].slice(); });
+  Object.keys(src).forEach(k => { if(Array.isArray(src[k]) && k !== 'nextSteps') lists[k] = src[k].slice(); });
   c.tmCollections = { asOf: p.exported || new Date().toISOString(), game: src.game || null, lists,
     // TerritoryType id -> speed level, zones above 0 only; and bicolor gemstones held.
     mountSpeed: src.mountSpeed && typeof src.mountSpeed === 'object' ? Object.assign({}, src.mountSpeed) : null,
     gemstones: Number.isFinite(src.gemstones) ? src.gemstones : null,
     // Highest relic stage per line and job, "ZDWAR-C RSWAR-A"; see heldRelics.
-    relics: typeof src.relics === 'string' ? src.relics : null };
+    relics: typeof src.relics === 'string' ? src.relics : null,
+    // The plugin's own Next Steps list (TMv4 and later); see plView.
+    nextSteps: Array.isArray(src.nextSteps) ? src.nextSteps.slice(0, 10) : null };
   return true;
 }
 
@@ -77,7 +79,7 @@ function tmCollectionsDiffRows(p, c){
                  bestiary:'Master’s Bestiary', folklore:'Folklore tomes'};
   COLLECTION_KINDS.forEach(k => label[k.key] = k.label);
   Object.keys(src).forEach(k => {
-    if(!Array.isArray(src[k])) return;
+    if(!Array.isArray(src[k]) || k === 'nextSteps') return;
     const before = Array.isArray(old[k]) ? old[k].length : null;
     if(before === src[k].length) return;
     rows.push([label[k] || k, before == null ? '—' : before, src[k].length]);
