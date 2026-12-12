@@ -1699,6 +1699,7 @@ body.maint-locked > :not(#maint-lock){display:none !important}
 .share-recovery ol{ font-family:var(--font-mono); margin:.4em 0; }
 .share-key code{ font-family:var(--font-mono); word-break:break-all; }
 .share-restore, .share-view{ margin-top:1em; }
+.share-inbox-head{ margin:1.2em 0 .4em; color:var(--gold); font-weight:600; }
 .share-restore summary, .share-view summary{ cursor:pointer; color:var(--text-dim); }
 .share-banner{ border:1px solid var(--teal-dim); background:var(--panel); color:var(--text);
   border-radius:6px; padding:.6em 1em; margin:0 0 1em; line-height:1.6; }

@@ -20,7 +20,14 @@ const LunarShare = (() => {
   const CONFIG = {
     supabaseUrl: 'https://dehuwlbcfejuiijbpaao.supabase.co',
     anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlaHV3bGJjZmVqdWlpamJwYWFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk2NDMsImV4cCI6MjExMDYyNTY0M30.GPSDhfWybi0ECcpcz8jQPfp6If0jfMeJq2VfpQPAuGM',
+    // Lunar's client key for the share-inbox function (row "lunar" in
+    // share_client_keys). Public, not a secret: it names this program, so
+    // Haven can turn off one program without the others. See
+    // supabase/functions/share-inbox/index.ts.
+    inboxClientKey: 'wbyAim3imgiblvn9Dx4_sZ25mq2uJHvxsdIT60kG4C0',
   };
+  const INBOX_AUTH_INFO = new TextEncoder().encode('pandora-lunar inbox auth v1');
+  const INBOX_ENC_INFO = new TextEncoder().encode('pandora-lunar inbox enc v1');
 
   const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const RECOVERY_COUNT = 5;
@@ -225,5 +232,73 @@ const LunarShare = (() => {
     return { backupObj, finish };
   }
 
-  return { available, displayCode, normalize, upload, remove, newRecoverySet, restore, lookup, fingerprint };
+  /* ---------- inbox (updates from the game) ----------
+     Plugin key: 32 random bytes, made here, shown to the player to paste into
+     the sender (MemoriaProbe, later Tales of Milestones). Two keys come from it:
+       auth token = HKDF(pluginKey, "pandora-lunar inbox auth v1")  proves a put
+       inbox key  = HKDF(pluginKey, "pandora-lunar inbox enc v1")   encrypts the export
+     The server stores SHA-256 of the auth token and never sees the plugin key
+     or the inbox key, so it cannot read the export. */
+  function inboxAvailable(){ return available() && !!CONFIG.inboxClientKey; }
+
+  async function inboxCall(action, body){
+    if(!inboxAvailable()) throw new Error('Updates from the game are not set up yet.');
+    const res = await fetch(CONFIG.supabaseUrl + '/functions/v1/share-inbox', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-client-key': CONFIG.inboxClientKey },
+      body: JSON.stringify(Object.assign({action}, body)),
+    });
+    let data = null;
+    try{ data = await res.json(); }catch(e){ data = null; }
+    if(!res.ok){
+      const err = new Error((data && data.error) || ('The server answered ' + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function hkdfBits(pluginKey, info){
+    const base = await crypto.subtle.importKey('raw', fromB64(pluginKey), 'HKDF', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits(
+      {name:'HKDF', hash:'SHA-256', salt:new Uint8Array(0), info}, base, 256));
+  }
+  async function inboxKey(pluginKey){
+    return crypto.subtle.importKey('raw', await hkdfBits(pluginKey, INBOX_ENC_INFO), {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+  }
+  async function authHash(pluginKey){
+    return sha256Hex(await hkdfBits(pluginKey, INBOX_AUTH_INFO));
+  }
+
+  /* Makes a new plugin key for a permanent share and registers it. An older
+     plugin key stops working, and the stored export is cleared. */
+  async function setPluginKey(share){
+    const pluginKey = toB64Url(random(32));
+    const r = await inboxCall('key-set', { code: share.code, ownerKey: share.ownerKey, authHash: await authHash(pluginKey) });
+    return { pluginKey, keySetAt: r.keySetAt };
+  }
+  async function clearPluginKey(share){
+    return inboxCall('key-clear', { code: share.code, ownerKey: share.ownerKey });
+  }
+
+  /* Gets and decrypts the newest export from the game. Returns null when the
+     inbox is empty. hasKey false means the server has no plugin key for this
+     share (for example after a "Turn off" in another browser). */
+  async function getInbox(share){
+    const r = await inboxCall('get', { code: share.code, ownerKey: share.ownerKey });
+    if(!r.hasKey) return { hasKey: false, export: null };
+    if(!r.export) return { hasKey: true, export: null };
+    let payload;
+    try{
+      const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(r.export.iv)},
+        await inboxKey(share.pluginKey), fromB64(r.export.ciphertext));
+      payload = JSON.parse(dec.decode(pt));
+    }catch(e){
+      throw new Error('The export from the game does not open with this browser\'s plugin key.');
+    }
+    return { hasKey: true, export: { payload, dataAsOf: r.export.dataAsOf, receivedAt: r.export.receivedAt, sentBy: r.export.sentBy } };
+  }
+
+  return { available, displayCode, normalize, upload, remove, newRecoverySet, restore, lookup, fingerprint,
+           inboxAvailable, setPluginKey, clearPluginKey, getInbox };
 })();

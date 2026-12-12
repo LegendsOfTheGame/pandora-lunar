@@ -6421,6 +6421,7 @@ function renderShare(cid){
         <code>${esc(sh.ownerKey)}</code>
         <div class="set-actions"><button class="edit-btn" onclick="shareCopyKey('${cid}')">Copy owner key</button></div></div>`;
     }
+    h += renderShareInbox(cid, c, s, sh, busy);
     h += `<p class="hint">If you clear this browser's data, this browser loses control of the code.
       Keep the owner key or the recovery codes to get it back.</p>`;
   }
@@ -6471,7 +6472,7 @@ function shareUpload(cid){
       keepPermanent: !c.share && !!s.keep,
     });
     if(c.share && r.isNew) s.note = 'The old code had expired, so this character has a new code.';
-    c.share = Object.assign(r.share, {lastFingerprint: fp});
+    c.share = Object.assign(r.share, r.isNew ? {} : inboxFields(c.share), {lastFingerprint: fp});
     s.autoPending = false;
     if(r.recoveryCodes) s.codes = r.recoveryCodes;
     save();
@@ -6539,7 +6540,7 @@ async function runAutoShare(){
         dataAsOf: c.tmSyncedAt || new Date().toISOString(),
         backupObj: shareBackupObject(c), updateOnly: true,
       });
-      c.share = Object.assign(r.share, {lastFingerprint: fp, autoAt: r.share.sharedAt});
+      c.share = Object.assign(r.share, inboxFields(c.share), {lastFingerprint: fp, autoAt: r.share.sharedAt});
       s.autoPending = false;
     }catch(e){
       if(e.status === 400 && /newOwnerKey/.test(e.message)){
@@ -6604,7 +6605,14 @@ function shareRestore(cid){
     }else if(DATA.chars.length >= MAX_CHARS){
       throw new Error(`This browser already has ${MAX_CHARS} characters. Remove one first.`);
     }
+    // "unlock" does not say whether the code is permanent, and finish() returns
+    // only the keys. Without isPermanent, automatic updates and updates from the
+    // game stay off after a restore (found 12 Dec 2026). The public lookup is a
+    // read, so it runs before finish(), which can spend a recovery code.
+    const row = await LunarShare.lookup(code);
     ch.share = await r.finish();
+    if(row) Object.assign(ch.share, { isPermanent: !!row.is_permanent, expiresAt: row.expires_at,
+                                      sharedAt: row.shared_at, dataAsOf: row.data_as_of });
     if(idx >= 0) DATA.chars[idx] = ch; else DATA.chars.push(ch);
     if(b.ui){
       if(b.ui.theme) DATA.ui.theme = b.ui.theme;
@@ -6637,6 +6645,193 @@ function shareCopyKey(cid){ const c = getChar(cid); if(c.share) shareCopy(c.shar
 function shareCopyRecovery(cid){ const s = shareState(cid); if(s.codes) shareCopy(s.codes.join('\n'), cid, 'Recovery codes'); }
 function shareToggleKey(cid){ const s = shareState(cid); s.showKey = !s.showKey; renderShare(cid); }
 function shareHideRecovery(cid){ shareState(cid).codes = null; renderShare(cid); }
+
+/* ---------- updates from the game (share inbox) ----------
+   Haven, 12 Dec 2026. A sender in the game (MemoriaProbe first, a Tales of
+   Milestones opt-in feature later) puts the full export in the inbox of a
+   PERMANENT code at login and at logout. When the Ledger opens, it gets the
+   export, decrypts it with the plugin key and merges it with the same rules as
+   the paste dialog (mergeTmPayload). The automatic upload then updates the
+   public part and the backup.
+   The plugin key and the inbox state live in c.share, which never goes up:
+   sharePublicProgress drops "share", and shareBackupObject deletes it. So a
+   restore in another browser needs a new plugin key. */
+/* A browser can hold a cached share-client.js from before the inbox existed
+   while it loads this app.js. Then the inbox stays off; the page still works. */
+function inboxOn(){ return typeof LunarShare.inboxAvailable === 'function' && LunarShare.inboxAvailable(); }
+const INBOX_CHECK_GAP_MS = 5 * 60 * 1000;   // the server allows 12 calls per hour per address
+const INBOX_FIELDS = ['pluginKey', 'pluginKeySetAt', 'inboxCheckedAt', 'inboxLast', 'inboxMergedAsOf', 'inboxName'];
+
+/* Every upload makes a new share object. These fields must go with it. */
+function inboxFields(sh){
+  const out = {};
+  if(sh) INBOX_FIELDS.forEach(k => { if(sh[k] !== undefined) out[k] = sh[k]; });
+  return out;
+}
+
+function renderShareInbox(cid, c, s, sh, busy){
+  if(!inboxOn()) return '';
+  let h = '<h4 class="share-inbox-head">Updates from the game</h4>';
+  if(!sh.isPermanent){
+    return h + '<p class="hint">Only a permanent code can get updates from the game.</p>';
+  }
+  if(sh.autoStopped){
+    return h + '<p class="hint">This browser no longer controls the code, so it cannot get updates from the game.</p>';
+  }
+  if(!sh.pluginKey){
+    return h + `<p class="hint">A plugin in the game can send this character's export to this code at login and at logout.
+      The Ledger merges it when you open it, so you do not need to copy and paste the export.
+      The plugin encrypts the export before it sends it. The server cannot read it.</p>
+      <div class="set-actions"><button class="edit-btn" onclick="shareMakePluginKey('${cid}')"${busy}>Make a plugin key</button></div>`;
+  }
+  const last = sh.inboxLast;
+  const lastTxt = last ? `data as of ${fmtShareTime(last.dataAsOf)}, received ${fmtShareTime(last.receivedAt)}` : 'none yet';
+  const mergedTxt = sh.inboxMergedAsOf ? `data as of ${fmtShareTime(sh.inboxMergedAsOf)}` : 'nothing yet';
+  h += `<div class="set-rows">
+      <div class="set-row"><span>Plugin key made</span><b>${esc(fmtShareTime(sh.pluginKeySetAt))}</b></div>
+      <div class="set-row"><span>Newest export from the game</span><b>${esc(lastTxt)}</b></div>
+      <div class="set-row"><span>Last merged</span><b>${esc(mergedTxt)}</b></div>
+      <div class="set-row"><span>Last checked</span><b>${esc(sh.inboxCheckedAt ? fmtShareTime(sh.inboxCheckedAt) : 'not yet')}</b></div>
+    </div>`;
+  if(s.inboxPending){
+    h += `<div class="share-key"><p>The newest export is for <b>${esc(s.inboxPending.p.name)}</b>.
+      This character is <b>${esc(c.name || 'not named')}</b>. The Ledger did not merge it.</p>
+      <div class="set-actions"><button class="edit-btn" onclick="shareMergeInboxAnyway('${cid}')">Merge this export into ${esc(c.name || 'this character')}</button></div></div>`;
+  }
+  h += `<div class="set-actions">
+      <button class="edit-btn" onclick="shareCheckInbox('${cid}')"${busy}>Check now</button>
+      <button class="edit-btn" onclick="shareTogglePluginKey('${cid}')">${s.showPluginKey ? 'Hide plugin key' : 'Show plugin key'}</button>
+      <button class="edit-btn" onclick="shareMakePluginKey('${cid}')"${busy}>Make a new plugin key</button>
+      <button class="remove-char-btn" onclick="shareClearPluginKey('${cid}')"${busy}>Turn off updates from the game</button>
+    </div>`;
+  if(s.showPluginKey){
+    h += `<div class="share-key"><p><b>Plugin key.</b> Put the code <b>${esc(LunarShare.displayCode(sh.code))}</b> and this key
+      in the plugin's settings. With this key, a program can only send exports to this code.
+      It cannot change or delete the code. If someone else gets the key, make a new plugin key: the old key then stops working.</p>
+      <code>${esc(sh.pluginKey)}</code>
+      <div class="set-actions"><button class="edit-btn" onclick="shareCopyPluginKey('${cid}')">Copy plugin key</button></div></div>`;
+  }
+  h += `<p class="hint">The Ledger checks for a new export when it opens, at most once every 5 minutes.</p>`;
+  return h;
+}
+
+function shareMakePluginKey(cid){
+  const c = getChar(cid);
+  if(c.share.pluginKey && !confirm('Make a new plugin key? The old key stops working. Put the new key in the plugin\'s settings.')) return;
+  return shareRun(cid, async s => {
+    const r = await LunarShare.setPluginKey(c.share);
+    INBOX_FIELDS.forEach(k => delete c.share[k]);
+    Object.assign(c.share, { pluginKey: r.pluginKey, pluginKeySetAt: r.keySetAt });
+    s.inboxPending = null;
+    s.showPluginKey = true;
+    s.note = 'Plugin key made. Copy it into the plugin\'s settings.';
+    save();
+  });
+}
+function shareClearPluginKey(cid){
+  if(!confirm('Turn off updates from the game? The plugin key stops working, and the export on the server is deleted.')) return;
+  const c = getChar(cid);
+  return shareRun(cid, async s => {
+    await LunarShare.clearPluginKey(c.share);
+    INBOX_FIELDS.forEach(k => delete c.share[k]);
+    s.inboxPending = null; s.showPluginKey = false;
+    s.note = 'Updates from the game are off.';
+    save();
+  });
+}
+function shareTogglePluginKey(cid){ const s = shareState(cid); s.showPluginKey = !s.showPluginKey; renderShare(cid); }
+function shareCopyPluginKey(cid){ const c = getChar(cid); if(c.share && c.share.pluginKey) shareCopy(c.share.pluginKey, cid, 'Plugin key'); }
+function shareCheckInbox(cid){
+  return shareRun(cid, async () => { await checkInboxFor(getChar(cid), true); });
+}
+function shareMergeInboxAnyway(cid){
+  const c = getChar(cid), s = shareState(cid);
+  if(!s.inboxPending) return;
+  applyInboxExport(c, s.inboxPending.p, s.inboxPending.dataAsOf);
+  s.inboxPending = null;
+  renderShare(cid);
+}
+
+/* Same name test as a person would make: case and spaces do not count. */
+function sameCharName(a, b){
+  const n = x => String(x || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return !!n(a) && n(a) === n(b);
+}
+
+function applyInboxExport(c, p, dataAsOf){
+  const s = shareState(c.id);
+  clearLockCache();
+  mergeTmPayload(p, c);
+  c.share.inboxMergedAsOf = dataAsOf;
+  c.share.inboxName = p.name;
+  s.note = `Merged the export from the game (data as of ${fmtShareTime(dataAsOf)}).`;
+  // Pages first, then save: save() reads the inputs on screen back into DATA.
+  rebuildPages();
+  renderSwitcher();
+  scheduleSave();
+  document.getElementById('save-status').textContent = 'Updated from the game';
+}
+
+/* Gets the inbox of one character and merges a new export. force skips the
+   5-minute gap (the "Check now" button). Throws on a server error. */
+async function checkInboxFor(c, force){
+  const sh = c && c.share;
+  if(viewingShare() || !inboxOn()) return;
+  if(!sh || !sh.pluginKey || !sh.isPermanent || sh.autoStopped) return;
+  if(!force && sh.inboxCheckedAt && Date.now() - Date.parse(sh.inboxCheckedAt) < INBOX_CHECK_GAP_MS) return;
+  const s = shareState(c.id);
+
+  const r = await LunarShare.getInbox(sh);
+  sh.inboxCheckedAt = new Date().toISOString();
+  if(!r.hasKey){
+    INBOX_FIELDS.forEach(k => delete sh[k]);
+    s.error = 'The server has no plugin key for this code, so updates from the game are off. Make a plugin key to turn them on again.';
+    save(); renderShare(c.id);
+    return;
+  }
+  if(!r.export){ save(); renderShare(c.id); return; }
+
+  const ex = r.export;
+  sh.inboxLast = { dataAsOf: ex.dataAsOf, receivedAt: ex.receivedAt, sentBy: ex.sentBy };
+  const asOf = Date.parse(ex.dataAsOf);
+  if(sh.inboxMergedAsOf && asOf <= Date.parse(sh.inboxMergedAsOf)){ save(); renderShare(c.id); return; }
+  if(c.tmSyncedAt && asOf <= Date.parse(c.tmSyncedAt)){
+    // A pasted export is already newer. Record it as handled, merge nothing.
+    sh.inboxMergedAsOf = ex.dataAsOf;
+    save(); renderShare(c.id);
+    return;
+  }
+
+  let p;
+  try{ p = tmNormalizeExport(ex.payload); }catch(e){ p = null; }
+  if(!p || typeof p !== 'object' || p.source !== 'time-memoria' || typeof p.name !== 'string' || !p.name.trim()){
+    s.error = 'The newest export from the game is not a Tales of Milestones export. Nothing was merged.';
+    save(); renderShare(c.id);
+    return;
+  }
+  // The first merge needs the same name; after that, the name of the last merge.
+  const nameOk = sh.inboxName ? sameCharName(p.name, sh.inboxName) : sameCharName(p.name, c.name);
+  if(!nameOk){
+    s.inboxPending = { p, dataAsOf: ex.dataAsOf };
+    save(); renderShare(c.id);
+    return;
+  }
+  s.inboxPending = null;
+  applyInboxExport(c, p, ex.dataAsOf);
+  renderShare(c.id);
+}
+
+/* At page open: every character with a plugin key, one at a time. */
+async function checkAllInboxes(){
+  if(viewingShare() || !inboxOn()) return;
+  for(const c of DATA.chars){
+    try{ await checkInboxFor(c, false); }
+    catch(e){
+      shareState(c.id).error = 'Could not check for updates from the game: ' + (e.message || e);
+      renderShare(c.id);
+    }
+  }
+}
 
 /* ---------- Time Memoria import ---------- */
 // One-way plugin -> ledger, clipboard only. Never auto-matched to a character (the plugin
@@ -7140,18 +7335,10 @@ function computeTmDiffRows(p, c){
   tmCollectionsDiffRows(p, c).forEach(row => rows.push(row));
   return rows.map(([label,from,to]) => [String(label), String(from), String(to)]);
 }
-function applyTmImport(){
-  clearLockCache();
-  const p = tmImportPayload;
-  const cid = document.getElementById('tm-import-target').value;
-  if(!p || !cid) return;
-  const c = getChar(cid);
-  if(!c) return;
-
-  // The diff has to be cut now: after the merge the character already matches the export, so
-  // the same call would answer "No changes". It is kept on screen as the record of the merge.
-  const mergedRows = computeTmDiffRows(p, c);
-
+/* Merges one Tales of Milestones export (already normalized) into character c.
+   Used by the paste dialog (applyTmImport) and by updates from the game
+   (checkInboxFor). Every rule is merge-only: see the notes on each block. */
+function mergeTmPayload(p, c){
   if(p.server && typeof p.server === 'object'){
     c.server = { pdc: p.server.pdc || '', ldc: p.server.ldc || '', world: p.server.world || '' };
   }
@@ -7278,6 +7465,21 @@ function applyTmImport(){
 
   c.tmSyncedAt = p.exported || new Date().toISOString();
   c.tmSyncedVersion = p.version || null;
+}
+
+function applyTmImport(){
+  clearLockCache();
+  const p = tmImportPayload;
+  const cid = document.getElementById('tm-import-target').value;
+  if(!p || !cid) return;
+  const c = getChar(cid);
+  if(!c) return;
+
+  // The diff has to be cut now: after the merge the character already matches the export, so
+  // the same call would answer "No changes". It is kept on screen as the record of the merge.
+  const mergedRows = computeTmDiffRows(p, c);
+
+  mergeTmPayload(p, c);
 
   // The panel stays open on what changed instead of closing and clearing, so the increases
   // can be read once the merge is done. Close ends it, the same as the toggle always did.
@@ -7318,4 +7520,6 @@ function applyTmImport(){
   // A Tales of Milestones import reloads the page, so changes made before the
   // reload are uploaded from here.
   scheduleAutoShare();
+  // Updates from the game: merge a new export from the share inbox.
+  checkAllInboxes();
 })();
