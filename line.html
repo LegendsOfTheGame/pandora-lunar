@@ -778,7 +778,7 @@
     <p><strong>The schedule line runs from character creation, not from when this tracker was built:</strong> 11 Jul 2026, 17:00 EDT (21:00 UTC) to 23 Feb 2027, 12:00 UTC &mdash; 227 days, one continuous line. The daily rate (6,483 &divide; 227 &asymp; 28.6/day) and the &ldquo;Stop #&rdquo; you should be at on any given day both come from that single span, so being ahead or behind reflects the whole journey, not just progress since this page existed. This replaced an earlier version anchored to 1 Sept 2026 instead, which undercounted everything done before that date. Patch 7.56 (8 Sep 2026) bumped the target from 6,471 to 6,485 mid-line; the daily rate above reflects the new total across the whole span rather than treating the extra 14 as a late addition. On 31 Oct 2026 the target moved from 19 Jan to 23 Feb 2027, so the line grew from 192 to 227 days and the daily rate fell from 33.8 to 28.6. The whole line was recomputed, so the schedule figures for days already past changed too.</p>
     <p><strong>Next quest due</strong> ticks down like Time Memoria's Ocean Fishing boarding clock &mdash; same technique, a slot boundary at <span class="num">Math.floor(now / interval) * interval</span> &mdash; except the interval isn't fixed. It's <span class="num">86,400,000ms &divide; required pace</span>, so it silently re-derives itself from whatever the Timetable's Target column is asking for after every import, rather than needing 42 minutes typed in by hand.</p>
     <p><strong>Service days open at 17:00 JST</strong> &mdash; 08:00 UTC every day of the year, since Japan keeps no daylight saving, which is 04:00 Eastern in summer and 03:00 in winter. The hour was chosen from the export history rather than picked: it is the only window where no sitting is cut in two, and where nothing in 53 exports comes within 45 minutes of the boundary in either half of the year. Midnight JST, the game's own daily reset, would cut three sittings in half, because 15:00 UTC is one of the busiest hours on the record. A day's opening count is the last export taken at or before that hour, carried forward. The first export of the morning is not used as the baseline: it would silently drop every quest finished between the boundary and that export. The <span class="num">Baseline age</span> column gives the age of the carried-forward figure at the moment the day opened, and then what the day's first export said about it. <span class="num">confirmed</span> means that export matched the opening count exactly, so nothing was finished in the gap and the age does not matter. <span class="num">+N unseen</span> means it came in N above, and those N cannot be placed on either side of the boundary, so they count toward this day. A day with no export shows a gain of 0 and passes its opening count straight through to the next day. Only an export taken close to 17:00 JST pins the boundary exactly.</p>
-    <p><strong>Exports from the game arrive on their own.</strong> The Lunar Inbox module of the Merged plugin sends the Tales of Milestones export at login, every hour while you play, and at logout. It is encrypted with the plugin key from Pandora Lunar's Share frame, and the server cannot read it. This page reads that key from Pandora Lunar in the same browser, and checks for a newer export when it opens, when you come back to the tab, and every 20 minutes while it is in view. An export taken at login answers &ldquo;Was this taken at login?&rdquo; itself. Any other export still asks.</p>
+    <p><strong>Exports from the game arrive on their own.</strong> The Lunar Inbox module of the Merged plugin sends the Tales of Milestones export at login, every hour while you play, and at logout. It is encrypted with the plugin key from Pandora Lunar's Share frame, and the server cannot read it. This page reads that key from Pandora Lunar in the same browser, and checks for a newer export each time it opens or reloads, when you come back to the tab, and every 10 minutes while it is in view. An export taken at login answers &ldquo;Was this taken at login?&rdquo; itself. Any other export still asks.</p>
     <p><strong>Clearing the history asks first</strong>, and keeps a copy. The exports themselves can always be taken again from the game; the record of when each one was taken cannot, which is what every Service Day figure is built on. So the button names what it is about to delete, a clear stores the old data in this browser for <span class="num">Undo clear</span>, and <span class="num">Copy backup</span> puts the whole history on the clipboard as JSON. Pasting that JSON back into the box above merges it with whatever is there now, so restoring an old backup never drops the exports taken since.</p>
     <p><strong>Pace follows the game's week.</strong> The projection under the countdown uses the last complete reset week, Tuesday 08:00 UTC to Tuesday 08:00 UTC, the same instant the weekly reset lands. That hour is also where a service day opens, so a reset week is exactly seven rows of the Service Day table, and the weekly figure is read straight from them — including any unseen gap you have kept on a day or moved back. The week in progress restarts at the reset, so just after Tuesday 08:00 UTC it reads 0 until a quest is handed in. The finishing date follows the week in progress, because it is the only pace still open to change; the last complete week is shown beside it for comparison and nothing is projected from it. Until the week has a rate — no quests yet, or fewer than six hours of them — there is no projection rather than a wild one. Until a whole reset week is on record, a trailing seven-day window stands in. Announced outages, when the game cannot be played at all, are left out of the weekly figures: a week is divided by the hours the game was up, and the six-hour wait starts when the game comes back. The schedule does not leave them out, because the target date does not move — the quests the schedule asks for during an outage still have to be made up. The cross-data-center Party Finder maintenance, 12 Oct 2026 10:00 UTC to 13 Oct 2026 11:00 UTC, is the first entry, in <span class="num">OUTAGES</span> at the top of the script. The Patch 7.58 maintenance, 9 Nov 2026 10:00 UTC to 10 Nov 2026 10:00 UTC, is the second.</p>
     <p><strong>Without Levequests is a second reading of the same data</strong>, not a second schedule. It takes the 1,738 levequests out of both sides — target and progress — and recomputes what is left, what pace lands it on the same date, and where your own pace arrives. The gap between the two columns is the cost of counting leves at all. The levequest allowance rate of 6 a day is fixed by the game and cannot be played around, which is why the note under the table works out whether enough allowances can even exist before the target date. Pace is measured from the 31 Aug reading until enough exports carry their own levequest count; every import from today onward records it, so the figure becomes exact on its own.</p>
@@ -2708,12 +2708,14 @@
   // logout, and its "sentFor" field names which.
   //
   // The share-inbox function allows 12 calls an hour per address, shared with
-  // the plugin and with Lunar. So this page checks when it opens, when the tab
-  // comes back into view, and every 20 minutes while it is in view, and never
-  // more than once in 15 minutes unless "Check the game now" is clicked.
+  // the plugin and with Lunar. Opening the page, a reload and coming back to
+  // the tab are rare and mean "show me now", so each checks unless the last
+  // check is under 1 minute old. (A 15-minute gap here, 13 Dec 2026, made
+  // Haven click the button after a reload to see a logout export.) While the
+  // tab stays in view, a timer checks every 10 minutes: 6 calls an hour.
   var LS_INBOX = "eorzeaLine.inbox";
-  var INBOX_GAP_MS = 15 * 60000;
-  var INBOX_EVERY_MS = 20 * 60000;
+  var INBOX_GAP_MS = 60000;
+  var INBOX_EVERY_MS = 10 * 60000;
   var inboxBusy = false;
 
   function inboxStatus(text, cls){
@@ -2766,10 +2768,12 @@
 
     inboxBusy = true;
     inboxStatus("Updates from the game: checking…");
+    // Recorded before the call, so a check that fails (a wrong plugin key, no
+    // network) also counts toward the gap and is not repeated on every load.
+    st.checkedAt = new Date().toISOString();
+    saveJSON(LS_INBOX, st);
     try{
       var r = await LunarShare.getInbox(c.share);
-      st.checkedAt = new Date().toISOString();
-      saveJSON(LS_INBOX, st);
       if (!r.hasKey){
         inboxStatus("The server has no plugin key for this code. Make a plugin key in Pandora Lunar to turn updates on again.", "err");
         return;
