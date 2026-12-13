@@ -1,0 +1,2833 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Eorzea Line</title>
+<style>
+  :root{
+    --font-display:'Big Shoulders Display','Arial Narrow',sans-serif;
+    --font-body:'Archivo','Helvetica Neue',Arial,sans-serif;
+    --font-mono:'JetBrains Mono','Consolas',monospace;
+
+    --bg:#F5F6FA;
+    --surface:#FFFFFF;
+    --surface-2:#ECEEF6;
+    --border:#D8DCEB;
+    --text:#1B1E2B;
+    --text-dim:#5B5F76;
+    --text-faint:#9195AC;
+    --accent:#3B5BDB;
+    --accent-soft:#E4E9FC;
+    --gold:#9C7124;
+    --gold-soft:#F3E7CE;
+    --good:#1F8A4C;
+    --good-soft:#DDF3E6;
+    --warn:#B85C00;
+    --warn-soft:#FBE7D2;
+    --bad:#C23B3B;
+    --bad-soft:#FBE0E0;
+    --locked:#9AA0B8;
+    --locked-soft:#EEF0F7;
+
+    --radius:3px;
+    --radius-lg:6px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0E1018;
+      --surface:#161927;
+      --surface-2:#1D2133;
+      --border:#2B304A;
+      --text:#E7E9F2;
+      --text-dim:#9AA0C0;
+      --text-faint:#6A6F8E;
+      --accent:#7C9BFF;
+      --accent-soft:#202748;
+      --gold:#E0AA55;
+      --gold-soft:#332A16;
+      --good:#4ADE80;
+      --good-soft:#153323;
+      --warn:#FBBF67;
+      --warn-soft:#392A13;
+      --bad:#F87171;
+      --bad-soft:#3A1919;
+      --locked:#565C78;
+      --locked-soft:#1A1D2B;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1018;
+    --surface:#161927;
+    --surface-2:#1D2133;
+    --border:#2B304A;
+    --text:#E7E9F2;
+    --text-dim:#9AA0C0;
+    --text-faint:#6A6F8E;
+    --accent:#7C9BFF;
+    --accent-soft:#202748;
+    --gold:#E0AA55;
+    --gold-soft:#332A16;
+    --good:#4ADE80;
+    --good-soft:#153323;
+    --warn:#FBBF67;
+    --warn-soft:#392A13;
+    --bad:#F87171;
+    --bad-soft:#3A1919;
+    --locked:#565C78;
+    --locked-soft:#1A1D2B;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    padding:clamp(16px,3vw,40px);
+  }
+  a{color:var(--accent);}
+  .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+
+  .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px;}
+
+  /* ---------- masthead / big board ---------- */
+  .board{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:clamp(18px,3vw,32px);
+    display:flex;
+    flex-wrap:wrap;
+    gap:24px;
+    justify-content:space-between;
+    align-items:flex-end;
+    position:relative;
+    overflow:hidden;
+  }
+  .board::before{
+    content:"";
+    position:absolute;
+    left:0;right:0;top:0;
+    height:4px;
+    background:linear-gradient(90deg,var(--accent),var(--gold));
+  }
+  .board-id{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  .line-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(32px,5vw,52px);
+    line-height:.95;
+    letter-spacing:.01em;
+    text-wrap:balance;
+    margin:0;
+  }
+  .route{
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .route .num{color:var(--text);}
+
+  .board-readout{
+    display:flex;
+    gap:clamp(20px,4vw,44px);
+    align-items:flex-end;
+  }
+  .readout{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:2px;
+  }
+  .readout .label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  .readout .value{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(30px,4.5vw,46px);
+    line-height:1;
+  }
+  .readout .value.accent{color:var(--accent);}
+  .readout .sub{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);}
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 16px;
+    border-radius:999px;
+    font-family:var(--font-mono);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .status-pill.good{background:var(--good-soft);color:var(--good);}
+  .status-pill.warn{background:var(--warn-soft);color:var(--warn);}
+  .status-pill.bad{background:var(--bad-soft);color:var(--bad);}
+  .status-pill.neutral{background:var(--locked-soft);color:var(--text-dim);}
+  .status-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+  .countdown-row{
+    width:100%;
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    padding:10px 16px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+  }
+  .countdown-row .label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  .countdown-value{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(19px,3vw,27px);
+    letter-spacing:.02em;
+    color:var(--accent);
+  }
+  .countdown-sub{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .countdown-row.outage{background:var(--warn-soft);border-color:var(--warn);}
+  .countdown-row.outage .label,
+  .countdown-row.outage .countdown-value{color:var(--warn);}
+
+  .board-footline{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:var(--text-dim);
+  }
+  .board-footline .ceiling-line{color:var(--warn);font-weight:700;}
+
+  /* ---------- section chrome ---------- */
+  section{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:clamp(16px,2.5vw,26px);
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  h2{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.01em;
+    margin:0;
+  }
+  .section-note{font-size:12.5px;color:var(--text-faint);}
+
+  /* ---------- import panel ---------- */
+  .import-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  textarea{
+    width:100%;
+    min-height:96px;
+    resize:vertical;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    color:var(--text);
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    padding:12px;
+  }
+  textarea:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  .import-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  button{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:13.5px;
+    padding:10px 18px;
+    border-radius:var(--radius);
+    border:1px solid var(--accent);
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+  }
+  button.secondary{
+    background:transparent;
+    color:var(--accent);
+  }
+  button:hover{filter:brightness(1.06);}
+  .file-label{
+    font-size:13px;
+    color:var(--text-dim);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+  }
+  .file-label input{display:none;}
+  .import-msg{font-family:var(--font-mono);font-size:12.5px;min-height:16px;}
+  .import-msg.ok{color:var(--good);}
+  .import-msg.err{color:var(--bad);}
+  .inbox-row{margin-bottom:12px;}
+
+  /* ---------- line map ---------- */
+  .line-map{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:0;
+  }
+  .line-map::before{
+    content:"";
+    position:absolute;
+    top:15px;left:4%;right:4%;
+    height:3px;
+    background:var(--border);
+    z-index:0;
+  }
+  .station{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:8px;
+    padding:0 6px 4px;
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-family:inherit;
+    color:inherit;
+  }
+  .stop{
+    width:15px;height:15px;
+    border-radius:50%;
+    background:var(--surface);
+    border:3px solid var(--locked);
+  }
+  .station.done .stop{border-color:var(--good);background:var(--good);}
+  .station.active .stop{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+  .station.queued .stop{border-color:var(--border);}
+  .st-name{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:.01em;}
+  .st-pct{font-family:var(--font-mono);font-size:20px;font-weight:700;}
+  .station.locked .st-name,.station.locked .st-pct{color:var(--text-faint);}
+  .station.active .st-pct{color:var(--accent);}
+  .station.done .st-pct{color:var(--good);}
+  .st-tag{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:2px 7px;
+    border-radius:999px;
+    background:var(--locked-soft);
+    color:var(--text-faint);
+  }
+  .station.active .st-tag{background:var(--accent-soft);color:var(--accent);}
+
+  .station-detail{
+    grid-column:1/-1;
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    display:none;
+  }
+  .station-detail.open{display:block;}
+  .cat-rows{display:flex;flex-direction:column;gap:9px;}
+  .cat-row{display:grid;grid-template-columns:120px 1fr 64px;gap:10px;align-items:center;}
+  .cat-label{font-size:12.5px;color:var(--text-dim);}
+  .bar-track{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;}
+  .bar-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .4s ease;}
+  .bar-fill.unknown{background:repeating-linear-gradient(135deg,var(--locked) 0 6px,transparent 6px 12px);opacity:.35;width:100%;}
+  .cat-pct{font-family:var(--font-mono);font-size:12.5px;text-align:right;color:var(--text-dim);}
+
+  /* ---------- timetable ---------- */
+  .schedule-table-wrap{overflow-x:auto;}
+  .schedule-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .schedule-table th{
+    text-align:left;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    padding:0 14px 8px 0;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  .schedule-table td{
+    padding:9px 14px 9px 0;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+  }
+  .schedule-table tr:last-child td{border-bottom:none;}
+  .schedule-table td.station-name{font-family:var(--font-body);font-weight:600;color:var(--text);}
+  .schedule-table td.station-name.dim{color:var(--text-faint);font-weight:400;}
+  .schedule-delta.good{color:var(--good);}
+  .schedule-delta.bad{color:var(--bad);}
+  .schedule-delta.neutral{color:var(--text-dim);}
+
+  .st-derived{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:.03em;
+    color:var(--warn);
+  }
+  .schedule-note{
+    margin:12px 0 0;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--text-faint);
+  }
+
+  /* ---------- category ledger ---------- */
+  .ledger-rows{display:flex;flex-direction:column;gap:12px;}
+  .ledger-row{display:grid;grid-template-columns:140px 1fr 150px;gap:14px;align-items:center;}
+  .ledger-row .cat-label{font-size:13.5px;color:var(--text);font-weight:600;}
+  .ledger-row .bar-track{height:10px;}
+  .ledger-row .bar-fill{background:linear-gradient(90deg,var(--accent),var(--gold));}
+  .ledger-count{font-family:var(--font-mono);font-size:13px;color:var(--text-dim);text-align:right;}
+  .ledger-count b{color:var(--text);}
+  .side-stats{
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .side-stat{display:flex;flex-direction:column;gap:4px;}
+  .side-stat .cat-label{font-size:12px;}
+  .side-stat .stat-edit{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:13px;}
+  .side-stat input{
+    width:64px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    color:var(--text);
+    font-family:var(--font-mono);
+    font-size:13px;
+    padding:4px 6px;
+  }
+
+  /* ---------- roster ---------- */
+  .roster-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media (max-width:760px){.roster-grid{grid-template-columns:1fr;}}
+  .role-group{margin-bottom:16px;}
+  .role-group:last-child{margin-bottom:0;}
+  .role-title{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin:0 0 8px;
+  }
+  .job-row{
+    display:grid;
+    grid-template-columns:1fr auto 70px;
+    gap:10px;
+    align-items:center;
+    padding:6px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .job-row:last-child{border-bottom:none;}
+  .job-name{font-size:13.5px;}
+  .job-name.dim{color:var(--text-faint);}
+  .job-lvl{font-family:var(--font-mono);font-size:14px;font-weight:700;text-align:right;}
+  .job-lvl.dim{color:var(--text-faint);font-weight:400;}
+  .job-lvl .frac{font-size:11px;font-weight:400;color:var(--text-dim);}
+  .job-cap{font-family:var(--font-mono);font-size:10.5px;text-align:right;}
+  .cap-max{color:var(--good);font-weight:700;}
+  .cap-locked{color:var(--text-faint);}
+  .mini-bar{height:4px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:3px;}
+  .mini-bar > i{display:block;height:100%;background:var(--accent);}
+
+  /* ---------- societies ---------- */
+  .society-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .soc-card{
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:10px 12px;
+    background:var(--surface-2);
+  }
+  .soc-card.locked{opacity:.45;}
+  .soc-name{font-size:13px;font-weight:600;}
+  .soc-rank{font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .soc-bar{margin-top:6px;}
+
+  /* ---------- history ---------- */
+  .history-empty{color:var(--text-faint);font-size:13px;}
+  svg.spark{width:100%;height:140px;overflow:visible;}
+
+  /* ---------- service day ---------- */
+  .day-readouts{
+    display:flex;
+    gap:clamp(18px,4vw,44px);
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .day-stat{display:flex;flex-direction:column;gap:3px;}
+  .day-stat .label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  .day-stat .value{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(26px,3.6vw,36px);
+    line-height:1;
+  }
+  .day-stat .value.accent{color:var(--accent);}
+  .day-stat .sub{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);}
+  section{position:relative;}
+  .collapse-btn{
+    position:absolute;
+    top:clamp(14px,2.2vw,22px);
+    right:clamp(14px,2.2vw,22px);
+    padding:3px 11px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    line-height:1.5;
+  }
+  .has-collapse .section-head{padding-right:58px;}
+  section.collapsed .section-head{margin-bottom:0;}
+  .day-toggle{
+    margin-top:14px;
+    padding:7px 14px;
+    font-size:12.5px;
+    font-family:var(--font-mono);
+  }
+  .day-toggle .caret{display:inline-block;margin-left:6px;}
+  .age-ok{color:var(--good);}
+  .gap-btn{
+    margin-left:8px;
+    padding:1px 7px;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    line-height:1.5;
+    vertical-align:baseline;
+  }
+  .age-warn{color:var(--warn);}
+  td.today-row{color:var(--accent);}
+
+  .dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;}
+  button.danger{background:var(--bad);border-color:var(--bad);color:#fff;}
+
+  /* ---------- re-read nudge ---------- */
+  dialog#unsplitDialog{
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:clamp(18px,3vw,28px);
+    max-width:440px;
+    background:var(--surface);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:14px;
+    line-height:1.6;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+  dialog#unsplitDialog::backdrop{background:rgba(8,10,18,.62);}
+  dialog#unsplitDialog h2{margin:0 0 12px;}
+  dialog#unsplitDialog p{margin:0 0 12px;}
+  dialog#unsplitDialog .dialog-how{color:var(--text-dim);font-size:13px;}
+  dialog#unsplitDialog strong{font-family:var(--font-mono);color:var(--accent);}
+  dialog#unsplitDialog form{margin:4px 0 0;display:flex;justify-content:flex-end;}
+
+  /* ---------- footer ---------- */
+  footer{
+    font-size:12px;
+    color:var(--text-faint);
+    line-height:1.7;
+    padding:4px 4px 20px;
+  }
+  footer strong{color:var(--text-dim);}
+
+  @media (max-width:820px){
+    .line-map{grid-template-columns:repeat(3,1fr);row-gap:20px;}
+    .line-map::before{display:none;}
+    .board-readout{width:100%;justify-content:space-between;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bar-fill{transition:none;}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="board">
+    <div class="board-id">
+      <div class="eyebrow">Adventurer's Ledger &middot; Completion Schedule</div>
+      <h1 class="line-title">The Eorzea Line</h1>
+      <div class="route">Kaye Sharpedge &middot; Cactuar &middot; departing <span class="num" id="hdrStart">11 Jul 2026 &middot; 21:00 UTC</span> &rarr; last call <span class="num" id="hdrTarget">23 Feb 2027 &middot; 12:00 UTC</span></div>
+    </div>
+    <div class="board-readout">
+      <div class="readout">
+        <span class="label">Complete</span>
+        <span class="value accent num" id="hdrPct">&mdash;</span>
+        <span class="sub" id="hdrCount">&mdash;</span>
+      </div>
+      <div class="readout">
+        <span class="label">Avg pace</span>
+        <span class="value num" id="hdrAvgPace">&mdash;</span>
+        <span class="sub" id="hdrAvgPaceSub">since 11 Jul 2026</span>
+      </div>
+      <div class="readout">
+        <span class="label">Days left</span>
+        <span class="value num" id="hdrDays">&mdash;</span>
+        <span class="sub" id="hdrDaysSub">of 227</span>
+      </div>
+      <div class="readout">
+        <span class="label">Status</span>
+        <span class="status-pill neutral" id="hdrStatus"><span class="dot"></span>No data yet</span>
+      </div>
+    </div>
+    <div class="countdown-row">
+      <span class="label">End of the line in</span>
+      <span class="countdown-value num" id="countdownValue">&mdash;</span>
+    </div>
+    <div class="countdown-row" id="paceClockRow">
+      <span class="label">Next quest due in</span>
+      <span class="countdown-value num" id="paceClockValue">&mdash;</span>
+      <span class="countdown-sub num" id="paceClockSub"></span>
+    </div>
+    <div class="countdown-row outage" id="outageRow" hidden>
+      <span class="label" id="outageLabel">No game access in</span>
+      <span class="countdown-value num" id="outageValue">&mdash;</span>
+      <span class="countdown-sub num" id="outageSub"></span>
+    </div>
+    <div class="board-footline">
+      <span id="footlineLeft">Paste an export below to board.</span>
+      <span id="footlineSchedule"></span>
+      <span id="footlineRight"></span>
+      <span id="footlineCeiling" class="ceiling-line" hidden></span>
+    </div>
+  </header>
+
+  <section id="importPanel">
+    <div class="section-head">
+      <h2>Ticket Window</h2>
+      <span class="section-note">Exports from the game arrive here on their own through Pandora Lunar's plugin key. You can also paste an export, or upload the file. Pasted text stays in this browser.</span>
+    </div>
+    <div class="import-actions inbox-row">
+      <button class="secondary" id="inboxCheckBtn" type="button">Check the game now</button>
+      <span class="import-msg" id="inboxStatus">Updates from the game: checking&hellip;</span>
+    </div>
+    <div class="import-grid">
+      <textarea id="jsonInput" placeholder="Paste the exported JSON here&hellip;"></textarea>
+      <div class="import-actions">
+        <button id="applyBtn" type="button">Update board</button>
+        <label class="file-label">
+          <input type="file" id="fileInput" accept=".json,application/json">
+          &#128194; or choose a file
+        </label>
+        <button class="secondary" id="copyBackupBtn" type="button">Copy backup</button>
+        <button class="secondary" id="clearBtn" type="button">Clear saved history</button>
+        <button class="secondary" id="undoClearBtn" type="button" hidden>Undo clear</button>
+        <span class="import-msg" id="importMsg"></span>
+      </div>
+    </div>
+  </section>
+  <section id="daySection">
+    <div class="section-head">
+      <h2>Service Day</h2>
+      <span class="section-note">Each day opens at 17:00 JST &mdash; 08:00 UTC all year, which is 04:00 Eastern in summer and 03:00 in winter. The opening count is the last export before that hour, carried forward.</span>
+    </div>
+    <div class="day-readouts" id="dayReadouts"></div>
+    <div class="schedule-table-wrap">
+      <table class="schedule-table" id="dayTable">
+        <thead>
+          <tr><th>Day</th><th>Open</th><th>Close</th><th>Gain</th><th>vs schedule</th><th>Running</th><th>Exports</th><th>Baseline age</th></tr>
+        </thead>
+        <tbody id="dayBody"></tbody>
+      </table>
+    </div>
+    <button class="secondary day-toggle" id="dayToggle" type="button" aria-expanded="false" aria-controls="dayTable" hidden>Show earlier days</button>
+  </section>
+  <section id="scheduleSection">
+    <div class="section-head">
+      <h2>Timetable</h2>
+      <span class="section-note">Each station's Remaining comes from the export's own per-expansion count. An export older than Time Memoria 3.7.7 has no such count, so progress above the 18 Oct station reading is assigned to the earliest unfinished station and marked with an asterisk. Target: the pace needed from today to land the whole line on time. Projected: where your actual average pace has you arriving.</span>
+    </div>
+    <div class="schedule-table-wrap">
+      <table class="schedule-table" id="scheduleTable">
+        <thead>
+          <tr><th>Station</th><th>Remaining</th><th>Target</th><th>Projected</th><th>Delta</th></tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+    <p class="schedule-note" id="scheduleNote"></p>
+  </section>
+  <section id="lineMapSection">
+    <div class="section-head">
+      <h2>Route Map</h2>
+      <span class="section-note">One line, six stops, boarded in order &mdash; click a stop for its ledger.</span>
+    </div>
+    <div class="line-map" id="lineMap"></div>
+  </section>
+  <section id="noLeveSection">
+    <div class="section-head">
+      <h2>Without Levequests</h2>
+      <span class="section-note">The same line with the 1,738 levequests taken out of the target. They are a third of what is left and the only category the game rations, at 6 allowances a day.</span>
+    </div>
+    <div class="schedule-table-wrap">
+      <table class="schedule-table" id="noLeveTable">
+        <thead>
+          <tr><th></th><th>Counting leves</th><th>Without leves</th></tr>
+        </thead>
+        <tbody id="noLeveBody"></tbody>
+      </table>
+    </div>
+    <p class="schedule-note" id="noLeveNote"></p>
+  </section>
+
+  <section id="ledgerSection">
+    <div class="section-head">
+      <h2>Master Ledger</h2>
+      <span class="section-note">The six categories that make up the 6,483-quest target.</span>
+    </div>
+    <div class="ledger-rows" id="ledgerRows"></div>
+    <div class="side-stats" id="sideStats"></div>
+  </section>
+  <section id="rosterSection">
+    <div class="section-head">
+      <h2>Crew Manifest</h2>
+      <span class="section-note">Every job's current standing, from the last import.</span>
+    </div>
+    <div class="roster-grid">
+      <div>
+        <div class="role-title">Combat</div>
+        <div id="combatRoster"></div>
+      </div>
+      <div>
+        <div class="role-title">Hand &amp; Land</div>
+        <div id="craftRoster"></div>
+      </div>
+    </div>
+  </section>
+  <section id="societiesSection">
+    <div class="section-head">
+      <h2>Allied Societies</h2>
+      <span class="section-note">A Realm Reborn's five board first; the rest wait their turn.</span>
+    </div>
+    <div class="society-grid" id="societyGrid"></div>
+  </section>
+  <section id="historySection">
+    <div class="section-head">
+      <h2>Progress Line</h2>
+      <span class="section-note">Day 1 is the first export on record, 30 Aug. Solid is you, the long dashes are the schedule, the short dashes are where your own pace lands. Checkpoints every 15 days below.</span>
+    </div>
+    <div id="historyChart"><p class="history-empty">Import at least two snapshots to see a trend.</p></div>
+    <p class="schedule-note" id="historyNote"></p>
+    <div class="schedule-table-wrap">
+      <table class="schedule-table" id="checkpointTable">
+        <thead>
+          <tr><th>Day</th><th>Date</th><th>Count</th><th>Gained</th><th>Pace</th><th>vs schedule</th></tr>
+        </thead>
+        <tbody id="checkpointBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>How this is scored:</strong> the 6,483-quest target and headline percentage are Main Scenario + Chronicles of a New Era + Sidequests + Allied Society + Class &amp; Job + Levequests only &mdash; that's exactly what the export's <span class="num">quests</span> block sums to. <span class="num">Other Quests</span> (142 total) and Achievements (4,004 total) are tracked alongside but don't count toward the 100%, since the game itself keeps them out of the Overall figure. <strong>Patch 7.56 (8 Sep 2026)</strong> added 14 to the counted target &mdash; 4 Main Scenario (<i>A Winter's Dream</i> through <i>Windborne</i>) and 10 Class &amp; Job. The Beastmaster chain is 13 quests in the client's <span class="num">Quest</span> sheet, but the game files three of them under Other Quests, which the Overall figure excludes. That is why the target was 6,485 and not 6,488: Class &amp; Job holds 858, and Other Quests went from 129 to 132. <strong>After patch 7.58</strong>, the Overview tab read on 21 Nov 2026 shows a target of 6,483: Allied Society fell from 716 to 714. Other Quests is now 142 and Achievements 4,004.</p>
+    <p><strong>Per-expansion category rows</strong> for A Realm Reborn through Shadowbringers are pinned from the 31 Aug 2026 character-screen breakdown and only move if you edit them by hand; Main Scenario rows update live from every import. Endwalker and Dawntrail's non-MSQ categories weren't visible in that screenshot, so those rows read &ldquo;not yet checked&rdquo; until you fill them in. The per-expansion Main Scenario totals (240, 138, 162, 157, 155, 143) come from the Adventurer's Ledger web export and sum to the game's own 995. Each expansion's overall percentage here uses the Overview tab's math (Other Quests excluded, matching the 6,483 target) &mdash; the in-game Quests tab shows a different, higher number per expansion because it counts Other Quests in that total.</p>
+    <p><strong>The stations come from the export.</strong> From Time Memoria 3.7.7 (export format 2), each export carries <span class="num">quests.byExp</span>: every expansion's done and total counts, the same figures as the Overview tab's expansion rows. The Route Map and the Timetable read the six stations from it directly, so no figure is estimated and no character-screen reading is needed. An older export has no per-expansion count. For those, the page falls back to the 18 Oct 2026 character-screen reading (1233/2108 for A Realm Reborn, and so on): every quest above that baseline total is credited to the earliest station that is still short, and is marked as unsplit. Target and Projected dates are computed live from the pace and remaining counts at import time.</p>
+    <p><strong>Target date:</strong> the public release of Evercold, 23 Feb 2027. Square Enix confirmed the date at the Tokyo Fan Festival keynote on 31 Oct 2026. Early access starts on 19 Feb 2027, but the line does not use that date. Square Enix gives no time for the public release. For Stormblood, Shadowbringers, Endwalker and Dawntrail, early access opened at 09:00 UTC, and players report that Endwalker and Dawntrail opened to the public at the daily reset, 15:00 UTC. The target is the midpoint, 12:00 UTC. It replaces the earlier reported date, 19 Jan 2027, 07:00 UTC. Everything on this page is shown in UTC to match the Adventurer's Ledger exporter. Edit <span class="num">TARGET_INSTANT</span> at the top of the script if that date moves.</p>
+    <p><strong>The schedule line runs from character creation, not from when this tracker was built:</strong> 11 Jul 2026, 17:00 EDT (21:00 UTC) to 23 Feb 2027, 12:00 UTC &mdash; 227 days, one continuous line. The daily rate (6,483 &divide; 227 &asymp; 28.6/day) and the &ldquo;Stop #&rdquo; you should be at on any given day both come from that single span, so being ahead or behind reflects the whole journey, not just progress since this page existed. This replaced an earlier version anchored to 1 Sept 2026 instead, which undercounted everything done before that date. Patch 7.56 (8 Sep 2026) bumped the target from 6,471 to 6,485 mid-line; the daily rate above reflects the new total across the whole span rather than treating the extra 14 as a late addition. On 31 Oct 2026 the target moved from 19 Jan to 23 Feb 2027, so the line grew from 192 to 227 days and the daily rate fell from 33.8 to 28.6. The whole line was recomputed, so the schedule figures for days already past changed too.</p>
+    <p><strong>Next quest due</strong> ticks down like Time Memoria's Ocean Fishing boarding clock &mdash; same technique, a slot boundary at <span class="num">Math.floor(now / interval) * interval</span> &mdash; except the interval isn't fixed. It's <span class="num">86,400,000ms &divide; required pace</span>, so it silently re-derives itself from whatever the Timetable's Target column is asking for after every import, rather than needing 42 minutes typed in by hand.</p>
+    <p><strong>Service days open at 17:00 JST</strong> &mdash; 08:00 UTC every day of the year, since Japan keeps no daylight saving, which is 04:00 Eastern in summer and 03:00 in winter. The hour was chosen from the export history rather than picked: it is the only window where no sitting is cut in two, and where nothing in 53 exports comes within 45 minutes of the boundary in either half of the year. Midnight JST, the game's own daily reset, would cut three sittings in half, because 15:00 UTC is one of the busiest hours on the record. A day's opening count is the last export taken at or before that hour, carried forward. The first export of the morning is not used as the baseline: it would silently drop every quest finished between the boundary and that export. The <span class="num">Baseline age</span> column gives the age of the carried-forward figure at the moment the day opened, and then what the day's first export said about it. <span class="num">confirmed</span> means that export matched the opening count exactly, so nothing was finished in the gap and the age does not matter. <span class="num">+N unseen</span> means it came in N above, and those N cannot be placed on either side of the boundary, so they count toward this day. A day with no export shows a gain of 0 and passes its opening count straight through to the next day. Only an export taken close to 17:00 JST pins the boundary exactly.</p>
+    <p><strong>Exports from the game arrive on their own.</strong> The Lunar Inbox module of the Merged plugin sends the Tales of Milestones export at login, every hour while you play, and at logout. It is encrypted with the plugin key from Pandora Lunar's Share frame, and the server cannot read it. This page reads that key from Pandora Lunar in the same browser, and checks for a newer export when it opens, when you come back to the tab, and every 20 minutes while it is in view. An export taken at login answers &ldquo;Was this taken at login?&rdquo; itself. Any other export still asks.</p>
+    <p><strong>Clearing the history asks first</strong>, and keeps a copy. The exports themselves can always be taken again from the game; the record of when each one was taken cannot, which is what every Service Day figure is built on. So the button names what it is about to delete, a clear stores the old data in this browser for <span class="num">Undo clear</span>, and <span class="num">Copy backup</span> puts the whole history on the clipboard as JSON. Pasting that JSON back into the box above merges it with whatever is there now, so restoring an old backup never drops the exports taken since.</p>
+    <p><strong>Pace follows the game's week.</strong> The projection under the countdown uses the last complete reset week, Tuesday 08:00 UTC to Tuesday 08:00 UTC, the same instant the weekly reset lands. That hour is also where a service day opens, so a reset week is exactly seven rows of the Service Day table, and the weekly figure is read straight from them — including any unseen gap you have kept on a day or moved back. The week in progress restarts at the reset, so just after Tuesday 08:00 UTC it reads 0 until a quest is handed in. The finishing date follows the week in progress, because it is the only pace still open to change; the last complete week is shown beside it for comparison and nothing is projected from it. Until the week has a rate — no quests yet, or fewer than six hours of them — there is no projection rather than a wild one. Until a whole reset week is on record, a trailing seven-day window stands in. Announced outages, when the game cannot be played at all, are left out of the weekly figures: a week is divided by the hours the game was up, and the six-hour wait starts when the game comes back. The schedule does not leave them out, because the target date does not move — the quests the schedule asks for during an outage still have to be made up. The cross-data-center Party Finder maintenance, 12 Oct 2026 10:00 UTC to 13 Oct 2026 11:00 UTC, is the first entry, in <span class="num">OUTAGES</span> at the top of the script. The Patch 7.58 maintenance, 9 Nov 2026 10:00 UTC to 10 Nov 2026 10:00 UTC, is the second.</p>
+    <p><strong>Without Levequests is a second reading of the same data</strong>, not a second schedule. It takes the 1,738 levequests out of both sides — target and progress — and recomputes what is left, what pace lands it on the same date, and where your own pace arrives. The gap between the two columns is the cost of counting leves at all. The levequest allowance rate of 6 a day is fixed by the game and cannot be played around, which is why the note under the table works out whether enough allowances can even exist before the target date. Pace is measured from the 31 Aug reading until enough exports carry their own levequest count; every import from today onward records it, so the figure becomes exact on its own.</p>
+    <p><strong>The Running column is the line's standing, not the day's.</strong> It is every quest finished since export 001 set against every quest the schedule asked for over the same stretch, measured in fractional days rather than whole ones — so the part-day at the start and the day currently in progress need no special handling, and the top row drifts through the day instead of jumping at the boundary. A day can beat the daily rate and still leave the running figure deep in the red; that is the point of having both. It starts at the first export rather than at character creation, so it measures the stretch this page has actually watched — the masthead's &ldquo;behind schedule&rdquo; line covers the whole journey from 11 Jul.</p>
+    <p><strong>Importing the first export of a day asks where the gap belongs.</strong> If the count has moved since the day opened, the page stops and asks whether the export was taken at login — the one fact no export carries and the only moment you know it for certain. Answering &ldquo;taken at login&rdquo; puts those quests on the previous day; answering the other way leaves them on today. Either answer is recorded and can be changed later from the table.</p>
+    <p><strong>An unseen block can be placed by hand.</strong> The page only knows two export times and a boundary between them, so quests finished in that gap could belong to either day. You know which: an export taken straight after logging in proves they were done before the day opened. The <span class="num">&rarr;</span> button on an unseen row moves them to the previous day — the day's opening count rises, the previous day's closing count rises by the same amount, and the series stays continuous. The decision is remembered in this browser and can be undone from the same cell.</p>
+  </footer>
+
+</div>
+
+<dialog id="baselineDialog">
+  <h2>Was this taken at login?</h2>
+  <p><strong id="baselineGap">0 quests</strong> were finished between your last export, <span id="baselineLast">—</span>, and this one. This is the first export since the day opened at <span id="baselineOpen">—</span>.</p>
+  <p>If you exported as you logged in, they were done before that hour and belong to <span id="baselinePrev">the previous day</span>. If you have already been playing today, they are today's.</p>
+  <div class="dialog-actions">
+    <button class="secondary" id="baselineNo" type="button">I'd been playing</button>
+    <button id="baselineYes" type="button">Taken at login</button>
+  </div>
+</dialog>
+
+<dialog id="clearDialog">
+  <h2>Clear saved history?</h2>
+  <p>This deletes <strong id="clearCount">0 snapshots</strong><span id="clearSince"></span>, plus the last import and any category figures you typed in.</p>
+  <p>Exports can be taken again. The history of them cannot — it is the only thing on this page you cannot get back from the game.</p>
+  <p class="dialog-how">A copy stays in this browser so you can undo it straight away. For a copy that outlives this browser, cancel and use Copy backup first.</p>
+  <div class="dialog-actions">
+    <button class="secondary" id="clearCancel" type="button">Keep it</button>
+    <button class="danger" id="clearConfirm" type="button">Clear it</button>
+  </div>
+</dialog>
+
+<dialog id="unsplitDialog">
+  <h2>Time to re-read the stations</h2>
+  <p><strong id="unsplitCount">0 quests</strong> finished since the 18 Oct station reading cannot be split by expansion from the export, so all of them are sitting on <span id="unsplitStation">A Realm Reborn</span>. That station now reads high, and the ones after it read low.</p>
+  <p>Every total, date and pace on this page is still correct. Only the split between stations drifts.</p>
+  <p class="dialog-how">Open the character screen, read the six expansion figures off the Overview tab, and hand them over to have them re-pinned. This stays quiet until another 20 build up.</p>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+
+<!-- Pandora Lunar's share client: reads the newest export from the share inbox. -->
+<script src="share-client.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var TARGET_INSTANT = "2027-02-23T12:00:00Z"; // Evercold public release (confirmed 31 Oct 2026); time is the midpoint estimate
+  var PLAY_START_INSTANT = "2026-07-11T21:00:00Z";
+  var OVERALL_TOTAL = 6483; // in-game Overview, 21 Nov 2026; patch 7.58 took 2 off Allied Society (was 6485); 7.56 added 14 (was 6471)
+
+  var CATEGORY_META = [
+    {key:"msq", label:"Main Scenario", total:995},
+    {key:"era", label:"Chronicles of a New Era", total:192},
+    {key:"side", label:"Sidequests", total:1986},
+    {key:"allied", label:"Allied Society", total:714},
+    {key:"class", label:"Class &amp; Job", total:858},
+    {key:"leve", label:"Levequests", total:1738}
+  ];
+
+  var OTHER_TOTAL = 142, OTHER_BASELINE = 106; // in-game Overview, 21 Nov 2026
+  var ACH_TOTAL = 4004, ACH_BASELINE = 919;
+
+  var EXPANSIONS = [
+    {key:"arr", name:"A Realm Reborn", current:1233, total:2108, msqTotal:240, cats:{era:0.89, side:0.32, allied:0.23, class:0.56, leve:0.16}},
+    {key:"hw",  name:"Heavensward",    current:300, total:1126, msqTotal:138, cats:{era:0.28, side:0.11, allied:0.00, class:0.25, leve:0.00}},
+    {key:"stb", name:"Stormblood",     current:294, total:896,  msqTotal:162, cats:{era:0.16, side:0.11, allied:0.00, class:0.06, leve:0.00}},
+    {key:"shb", name:"Shadowbringers", current:241, total:866,  msqTotal:157, cats:{era:0.02, side:0.09, allied:0.00, class:0.11, leve:0.00}},
+    {key:"ew",  name:"Endwalker",      current:215, total:800,  msqTotal:155, cats:{era:null, side:null, allied:null, class:null, leve:null}},
+    {key:"dt",  name:"Dawntrail",      current:104,  total:689,  msqTotal:143,  cats:{era:null, side:null, allied:null, class:null, leve:null}} // total was 675; +14 for patch 7.56; MSQ 139 + 4 for 7.56
+  ];
+  var EXP_CAT_LABELS = {era:"Chronicles", side:"Sidequests", allied:"Allied Society", class:"Class & Job", leve:"Levequests"};
+
+  var CAP = {"Blue Mage":80, "Beastmaster":50};
+  var DEFAULT_CAP = 100;
+
+  var COMBAT_ROLES = [
+    {title:"Tank", jobs:["Paladin","Warrior","Dark Knight","Gunbreaker"]},
+    {title:"Healer", jobs:["White Mage","Scholar","Astrologian","Sage"]},
+    {title:"Melee DPS", jobs:["Monk","Dragoon","Ninja","Samurai","Reaper","Viper"]},
+    {title:"Physical Ranged DPS", jobs:["Bard","Machinist","Dancer"]},
+    {title:"Magical Ranged DPS", jobs:["Black Mage","Summoner","Red Mage","Pictomancer"]},
+    {title:"Limited", jobs:["Blue Mage","Beastmaster"]}
+  ];
+  var CRAFT_JOBS = ["Carpenter","Blacksmith","Armorer","Goldsmith","Leatherworker","Weaver","Alchemist","Culinarian"];
+  var GATHER_JOBS = ["Miner","Botanist","Fisher"];
+
+  var ARR_TRIBES = ["Amalj'aa","Sylphic","Kobold","Sahagin","Ixali"];
+
+  // Announced outages, when the game cannot be played at all. The weekly pace
+  // figures leave these hours out, because no quest can be handed in during
+  // them. The schedule does not: the target date does not move, so the quests
+  // the schedule asks for in an outage still have to be made up. An entry
+  // stays here as a record once it has passed.
+  var OUTAGES = [
+    {from:"2026-10-12T10:00:00Z", to:"2026-10-13T11:00:00Z",
+     what:"Maintenance for cross-data-center Party Finder"},
+    {from:"2026-11-09T10:00:00Z", to:"2026-11-10T10:00:00Z",
+     what:"Maintenance for Patch 7.58 and same-region matching"}
+  ];
+  function outageMsBetween(a, b){
+    var ms = 0;
+    for (var i=0;i<OUTAGES.length;i++){
+      var s = Math.max(a, Date.parse(OUTAGES[i].from));
+      var e = Math.min(b, Date.parse(OUTAGES[i].to));
+      if (e > s) ms += e - s;
+    }
+    return ms;
+  }
+  // Days between two instants that the game could actually be played.
+  function playableDays(a, b){
+    return Math.max(0, (b - a - outageMsBetween(a, b)) / 86400000);
+  }
+
+  // Eastern clock changes before the target date. Shown in the banner row when
+  // no outage is pending. Nothing on this page moves with them: the service day
+  // and the weekly reset are fixed in UTC, so only the Eastern hour they fall on
+  // changes.
+  var CLOCK_CHANGES = [
+    {at:"2026-11-01T06:00:00Z", label:"Clocks go back in",
+     what:"Daylight saving ends · 02:00 EDT becomes 01:00 EST · service day opens at 03:00 Eastern, not 04:00"}
+  ];
+
+  var LS_LATEST = "eorzeaLine.latest";
+  var LS_HISTORY = "eorzeaLine.history";
+  var LS_OVERRIDES = "eorzeaLine.overrides";
+
+  function toUTC(s){ return new Date(s + "T00:00:00Z"); }
+  function daysBetween(a,b){ return Math.round((b.getTime()-a.getTime())/86400000); }
+  function clamp(n,lo,hi){ return Math.max(lo,Math.min(hi,n)); }
+  function fmtDate(d){
+    return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+  }
+  function fmtDateTime(d){
+    var rounded = new Date(Math.round(d.getTime()/60000)*60000);
+    var datePart = rounded.toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+    var timePart = rounded.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"UTC"});
+    return datePart + " · " + timePart + " UTC";
+  }
+  function fmtTarget(){
+    var d = new Date(TARGET_INSTANT);
+    var datePart = d.toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+    var timePart = d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"UTC"});
+    return datePart + " · " + timePart + " UTC";
+  }
+  function pct(n){ return (n*100).toFixed(1) + "%"; }
+  function fmtPerQuest(ratePerDay){
+    if (!ratePerDay || ratePerDay <= 0) return null;
+    var minutes = 1440 / ratePerDay;
+    if (minutes >= 99){
+      var hours = minutes / 60;
+      return "1 every " + hours.toFixed(1) + " hr";
+    }
+    return "1 every " + Math.round(minutes) + " min";
+  }
+  function safeGet(obj, path, fallback){
+    try{
+      var parts = path.split(".");
+      var cur = obj;
+      for (var i=0;i<parts.length;i++){
+        if (cur == null) return fallback;
+        cur = cur[parts[i]];
+      }
+      return cur == null ? fallback : cur;
+    }catch(e){ return fallback; }
+  }
+
+  function loadJSON(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  function getOverrides(){ return loadJSON(LS_OVERRIDES, {}); }
+  function setOverride(key, val){
+    var o = getOverrides();
+    o[key] = val;
+    saveJSON(LS_OVERRIDES, o);
+  }
+
+  function categorySum(q){
+    var sum = 0;
+    for (var i=0;i<CATEGORY_META.length;i++){
+      sum += Number(q[CATEGORY_META[i].key]) || 0;
+    }
+    return sum;
+  }
+
+  function applySnapshot(data){
+    var q = data.quests || {};
+    var overall = categorySum(q);
+    var snap = {
+      exported: data.exported || new Date().toISOString(),
+      overall: overall,
+      cats: {},
+      combat: data.combat || {},
+      craft: data.craft || {},
+      gather: data.gather || {},
+      societies: data.societies || [],
+      msqBreakdown: data.msqBreakdown || {},
+      // Per-expansion [done, total] from fmt 2 exports; null for older ones.
+      byExp: Array.isArray(q.byExp) ? q.byExp : null,
+      playtime: data.playtime || null
+    };
+    for (var i=0;i<CATEGORY_META.length;i++){
+      var k = CATEGORY_META[i].key;
+      snap.cats[k] = Number(q[k]) || 0;
+    }
+    saveJSON(LS_LATEST, snap);
+    var hist = loadJSON(LS_HISTORY, []);
+    var exists = hist.some(function(h){ return h.exported === snap.exported; });
+    if (!exists){
+      // The levequest count travels with each point from now on: without it a
+      // leve-free history cannot be reconstructed, and the answer has to come
+      // from the pinned baseline instead.
+      hist.push({exported:snap.exported, overall:snap.overall, leve:snap.cats.leve});
+      hist.sort(function(a,b){ return new Date(a.exported) - new Date(b.exported); });
+      saveJSON(LS_HISTORY, hist);
+    }
+    return snap;
+  }
+
+  // Pace over the last seven days of exports, in exact fractional days.
+  //
+  // The window starts at the last export at least seven days older than the
+  // newest one, so once a week of history exists it is never shorter than a
+  // week, and both ends are real readings rather than guesses at what the
+  // count was at some hour in between. Seven days, not eight: every day of the
+  // week counts exactly once, so a heavy weekend or a quiet Tuesday cannot be
+  // counted twice and tilt the figure.
+  var PACE_WINDOW_DAYS = 7;
+  function trailingPace(points, valueOf){
+    var pts = [];
+    for (var i=0;i<points.length;i++){
+      var t = Date.parse(points[i].exported);
+      if (!isNaN(t)) pts.push({t:t, v:valueOf(points[i])});
+    }
+    pts.sort(function(a,b){ return a.t - b.t; });
+    if (pts.length < 2) return null;
+
+    var last = pts[pts.length-1];
+    var cutoff = last.t - PACE_WINDOW_DAYS * 86400000;
+    var base = null;
+    for (var j=0;j<pts.length;j++){ if (pts[j].t <= cutoff) base = pts[j]; }
+
+    // No export is a week old yet: fall back to the whole record, and say so.
+    var full = base != null;
+    if (!base) base = pts[0];
+
+    var days = (last.t - base.t) / 86400000;
+    if (days < 0.5) return null;
+    return {pace: (last.v - base.v) / days, days: days, full: full};
+  }
+
+  // The game's weekly reset is Tuesday 08:00 UTC. It never moves with daylight
+  // saving, and it lands exactly on a service-day boundary.
+  function lastWeeklyReset(ms){
+    var d = new Date(ms);
+    var r = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8);
+    r -= ((d.getUTCDay() - 2 + 7) % 7) * 86400000;
+    if (r > ms) r -= 7 * 86400000;
+    return r;
+  }
+
+  // The last complete reset week, read off the Service Day table: the opening
+  // count of its Tuesday and the closing count of its Monday. Complete weeks
+  // only, so the figure holds still all week and changes once, at the reset —
+  // a week still in progress is reported separately as a running count.
+  function resetWeek(){
+    var days = buildDays();
+    if (!days.length) return null;
+    var thisReset = lastWeeklyReset(Date.now());
+    var prevReset = thisReset - 7 * 86400000;
+    var first = null, monday = null, current = null;
+    for (var i=0;i<days.length;i++){
+      if (days[i].start === prevReset) first = days[i];
+      if (days[i].start === thisReset - 86400000) monday = days[i];
+      if (days[i].start === thisReset) current = days[i];
+    }
+    if (!current) return null;
+
+    var today = days[days.length-1];
+    var soFar = today.close - current.open;
+    var soFarDays = playableDays(thisReset, Date.now());
+    var week = {
+      from: thisReset,
+      soFar: soFar,
+      soFarDays: soFarDays,
+      // Nothing done means 0, however little of the week has passed. A rate
+      // from a handful of quests over a few minutes would read in the
+      // hundreds, so a non-zero count waits six hours before it gets one.
+      soFarPace: soFar === 0 ? 0 : (soFarDays >= 0.25 ? soFar / soFarDays : null),
+      last: null
+    };
+    // The previous complete week, for comparison only. It is fixed now, so
+    // nothing is projected from it.
+    if (first && monday){
+      var gained = monday.close - first.open;
+      var lastDays = playableDays(prevReset, thisReset);
+      week.last = {from: prevReset, to: thisReset, gained: gained, pace: lastDays > 0 ? gained / lastDays : 0};
+    }
+    return week;
+  }
+
+  function weekLabel(from, to){
+    var a = fmtDayLabel(from), b = fmtDayLabel(to);
+    var am = a.split(" ")[0], bm = b.split(" ")[0];
+    return am === bm ? a + "–" + b.split(" ")[1] : a + "–" + b;
+  }
+
+  function computeStatus(snap){
+    var playStart = new Date(PLAY_START_INSTANT), target = new Date(TARGET_INSTANT), now = new Date();
+    var totalDays = daysBetween(playStart, target);
+    var dailyRate = OVERALL_TOTAL / totalDays;
+    var daysLeft = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86400000));
+
+    var result = {totalDays:totalDays, daysLeft:daysLeft, hasSnap:!!snap, dailyRate:dailyRate};
+    if (!snap){ return result; }
+
+    var importedDate = new Date(snap.exported);
+    var daysLeftFromImport = Math.max(1, daysBetween(importedDate, target));
+    var remaining = OVERALL_TOTAL - snap.overall;
+    var requiredPace = remaining / daysLeftFromImport;
+
+    var daysSincePlayStart = Math.max(0.01, (importedDate.getTime() - playStart.getTime()) / 86400000);
+    var avgPace = snap.overall / daysSincePlayStart;
+
+    var expectedStop = dailyRate * daysSincePlayStart;
+    var deltaQuests = snap.overall - expectedStop;
+    var deltaDays = deltaQuests / dailyRate;
+
+    var hist = loadJSON(LS_HISTORY, []);
+    var projectedFinish = null, recentPace = null, recentDays = null;
+    var week = resetWeek();
+    if (week){
+      // The week in progress is the only pace still open to change, so it is
+      // the one the finishing date follows. No rate yet means no projection.
+      if (week.soFarPace){
+        recentPace = week.soFarPace;
+        recentDays = week.soFarDays;
+      }
+    } else {
+      var trailing = trailingPace(hist, function(p){ return p.overall; });
+      if (trailing && trailing.pace > 0){
+        recentPace = trailing.pace;
+        recentDays = trailing.days;
+      }
+    }
+    if (recentPace) projectedFinish = new Date(importedDate.getTime() + (remaining / recentPace) * 86400000);
+
+    result.overall = snap.overall;
+    result.overallPct = snap.overall / OVERALL_TOTAL;
+    result.remaining = remaining;
+    result.requiredPace = requiredPace;
+    result.avgPace = avgPace;
+    result.daysSincePlayStart = daysSincePlayStart;
+    result.expectedStop = expectedStop;
+    result.deltaQuests = deltaQuests;
+    result.deltaDays = deltaDays;
+    result.recentPace = recentPace;
+    result.recentDays = recentDays;
+    result.week = week;
+    result.byExp = snap.byExp || null;
+    result.projectedFinish = projectedFinish;
+    result.importedDate = importedDate;
+    return result;
+  }
+
+  function renderHeader(status, snap){
+    document.getElementById("hdrStart").textContent = fmtDateTime(new Date(PLAY_START_INSTANT));
+    document.getElementById("hdrTarget").textContent = fmtTarget();
+    document.getElementById("hdrDays").textContent = status.daysLeft;
+    document.getElementById("hdrDaysSub").textContent = "of " + status.totalDays;
+
+    var pctEl = document.getElementById("hdrPct");
+    var countEl = document.getElementById("hdrCount");
+    var statusEl = document.getElementById("hdrStatus");
+    var avgEl = document.getElementById("hdrAvgPace");
+    var avgSubEl = document.getElementById("hdrAvgPaceSub");
+    var footL = document.getElementById("footlineLeft");
+    var footS = document.getElementById("footlineSchedule");
+    var footR = document.getElementById("footlineRight");
+
+    if (!status.hasSnap){
+      pctEl.textContent = pct(0);
+      countEl.textContent = "0 / " + OVERALL_TOTAL + " (starting line)";
+      statusEl.className = "status-pill neutral";
+      statusEl.innerHTML = '<span class="dot"></span>Awaiting first import';
+      avgEl.textContent = "—";
+      avgSubEl.textContent = "since " + fmtDateTime(new Date(PLAY_START_INSTANT));
+      footL.textContent = "Paste an export above to board.";
+      footS.textContent = "";
+      footR.textContent = "";
+      var footC0 = document.getElementById("footlineCeiling");
+      if (footC0){ footC0.textContent = ""; footC0.hidden = true; }
+      return;
+    }
+
+    pctEl.textContent = pct(status.overallPct);
+    countEl.textContent = status.overall + " / " + OVERALL_TOTAL;
+    avgEl.textContent = status.avgPace.toFixed(1) + "/day";
+    avgSubEl.textContent = "over " + Math.round(status.daysSincePlayStart) + "d since " + fmtDateTime(new Date(PLAY_START_INSTANT));
+
+    var perQuest = fmtPerQuest(status.requiredPace);
+    var perQuestSuffix = perQuest ? " (" + perQuest + ")" : "";
+    updateDropPill(status);
+
+    var reqTxt = "Needs " + status.requiredPace.toFixed(1) + " quests/day" + perQuestSuffix + " from here to land by " + fmtTarget() + ".";
+    footL.textContent = "As of " + fmtDateTime(status.importedDate) + " &mdash; " + status.remaining + " quests remaining. " + reqTxt;
+    footL.innerHTML = footL.textContent;
+
+    var dayNum = Math.round(status.daysSincePlayStart);
+    var expStop = Math.round(status.expectedStop);
+    var dq = Math.round(status.deltaQuests);
+    var stopTxt = dq > 0 ? (dq + " quest" + (dq===1?"":"s") + " ahead of schedule")
+      : dq < 0 ? (Math.abs(dq) + " quest" + (Math.abs(dq)===1?"":"s") + " behind schedule")
+      : "exactly on schedule";
+    var schedulePace = fmtPerQuest(status.dailyRate);
+    var schedulePaceTxt = schedulePace ? " Schedule pace: " + status.dailyRate.toFixed(1) + "/day, " + schedulePace + "." : "";
+    footS.textContent = "Day " + dayNum + " of " + status.totalDays + " (11 Jul → 23 Feb) &mdash; should be at Stop #" + expStop + ", you're at #" + status.overall + " &mdash; " + stopTxt + "." + schedulePaceTxt;
+    footS.innerHTML = footS.textContent;
+
+    var w = status.week;
+    if (w){
+      var head = "This reset week: +" + w.soFar + " in " + w.soFarDays.toFixed(1) + " days";
+      var tail = w.last
+        ? " Last week " + weekLabel(w.last.from, w.last.to) + " was +" + w.last.gained + " (" + w.last.pace.toFixed(1) + "/day), for comparison."
+        : "";
+      if (status.projectedFinish){
+        footR.textContent = head + " (" + status.recentPace.toFixed(1) + "/day) — finishing around " +
+          fmtDate(status.projectedFinish) + " if this week's pace holds." + tail;
+      } else if (w.soFar === 0){
+        footR.textContent = head + " — no projection until a quest is handed in." + tail;
+      } else {
+        footR.textContent = head + " — pace and projection after six hours." + tail;
+      }
+    } else if (status.projectedFinish){
+      footR.textContent = "Over the last " + status.recentDays.toFixed(1) + " days (" + status.recentPace.toFixed(1) +
+        "/day): finishing around " + fmtDate(status.projectedFinish) + ". A reset-week figure appears once the record reaches back to a Tuesday reset.";
+    } else {
+      footR.textContent = "Import a second snapshot to get a pace-based finish projection.";
+    }
+
+    // Leve ration ceiling on the full line. The game grants 6 levequest
+    // allowances a day and that cannot be played around, so a hard maximum of
+    // leves can be finished before the target. The Overall figure therefore
+    // cannot pass OVERALL_TOTAL minus the leves that cannot be earned in time.
+    // The allowance formula matches the Without Levequests note, so the two
+    // figures agree. The line hides itself once nothing is locked out.
+    var footC = document.getElementById("footlineCeiling");
+    if (footC){
+      var leveTotalH = 0;
+      for (var li=0; li<CATEGORY_META.length; li++) if (CATEGORY_META[li].key === "leve") leveTotalH = CATEGORY_META[li].total;
+      var daysLeftH = Math.max(0.5, (new Date(TARGET_INSTANT).getTime() - Date.now()) / 86400000);
+      var leveLeftH = leveTotalH - (snap.cats.leve || 0);
+      var allowH = Math.round(daysLeftH * 6);
+      var lockedLeves = Math.max(0, leveLeftH - allowH);
+      if (lockedLeves > 0){
+        var ceilCount = OVERALL_TOTAL - lockedLeves;
+        footC.textContent = "Leve ration ceiling: at most " + ceilCount.toLocaleString() + " / " +
+          OVERALL_TOTAL.toLocaleString() + " (" + pct(ceilCount / OVERALL_TOTAL) + ") can be reached by " +
+          fmtTarget() + " — " + lockedLeves.toLocaleString() +
+          " levequests are locked out by the 6-a-day allowance cap, whatever the pace.";
+        footC.hidden = false;
+      } else {
+        footC.textContent = "";
+        footC.hidden = true;
+      }
+    }
+  }
+
+  // The status pill: how many more quests bring the whole-number daily need
+  // down by one, if exported now. It uses the same rule as the Needs figure
+  // (remaining over whole days left, rounded), so the day count steps down at
+  // the instant the rounding changes, 00:00 UTC for a 12:00 UTC target. After
+  // that instant the count goes up, so the pill names it.
+  function updateDropPill(status){
+    var statusEl = document.getElementById("hdrStatus");
+    if (!statusEl || !status || !status.hasSnap) return;
+    var target = new Date(TARGET_INSTANT).getTime();
+    var now = Date.now();
+    var days = Math.max(1, Math.round((target - now) / 86400000));
+    var need = Math.ceil(status.remaining / days);
+    var dd = status.deltaDays;
+    var cls = dd == null ? "neutral" : (dd > 2 ? "good" : (dd < -2 ? "bad" : "warn"));
+    var label;
+    if (status.remaining <= 0){
+      label = "Line complete";
+    } else if (need <= 1){
+      label = status.remaining + " more to finish the line";
+    } else {
+      var more = status.remaining - (need - 1) * days;
+      // The rounded day count drops by one when the time left falls below
+      // days - 0.5 days.
+      var stepAt = new Date(target - (days - 0.5) * 86400000);
+      label = more + " more to drop to " + (need - 1) + "/day · before " + fmtDateTime(stepAt);
+    }
+    statusEl.className = "status-pill " + cls;
+    statusEl.innerHTML = '<span class="dot"></span>' + label;
+  }
+
+  function barRow(container, label, current, total, opts){
+    opts = opts || {};
+    var row = document.createElement("div");
+    row.className = opts.rowClass || "cat-row";
+    var l = document.createElement("div");
+    l.className = "cat-label";
+    l.innerHTML = label;
+    row.appendChild(l);
+
+    var track = document.createElement("div");
+    track.className = "bar-track";
+    var fill = document.createElement("div");
+    if (total == null || current == null){
+      fill.className = "bar-fill unknown";
+    } else {
+      fill.className = "bar-fill";
+      fill.style.width = clamp((current/total)*100,0,100) + "%";
+    }
+    track.appendChild(fill);
+    row.appendChild(track);
+
+    var p = document.createElement("div");
+    p.className = opts.pctClass || "cat-pct";
+    if (total == null || current == null){
+      p.textContent = "not checked";
+    } else if (opts.showCount) {
+      p.innerHTML = '<b>' + current + '</b> / ' + total;
+    } else {
+      p.textContent = pct(current/total);
+    }
+    row.appendChild(p);
+    container.appendChild(row);
+  }
+
+  function renderLedger(snap){
+    var rows = document.getElementById("ledgerRows");
+    rows.innerHTML = "";
+    CATEGORY_META.forEach(function(c){
+      var cur = snap ? snap.cats[c.key] : (c.key === "msq" ? 805 : (c.key==="era"?39:(c.key==="side"?295:(c.key==="allied"?44:(c.key==="class"?231:143)))));
+      barRow(rows, c.label, cur, c.total, {rowClass:"ledger-row", pctClass:"ledger-count", showCount:true});
+    });
+
+    var side = document.getElementById("sideStats");
+    side.innerHTML = "";
+    var overrides = getOverrides();
+
+    [
+      {id:"other", label:"Other Quests", def:OTHER_BASELINE, total:OTHER_TOTAL},
+      {id:"ach", label:"Achievements", def:ACH_BASELINE, total:ACH_TOTAL}
+    ].forEach(function(s){
+      var val = overrides[s.id] != null ? overrides[s.id] : s.def;
+      var wrap = document.createElement("div");
+      wrap.className = "side-stat";
+      var lbl = document.createElement("div");
+      lbl.className = "cat-label";
+      lbl.textContent = s.label + " (not counted toward 100%)";
+      wrap.appendChild(lbl);
+      var editWrap = document.createElement("div");
+      editWrap.className = "stat-edit";
+      var input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.max = String(s.total);
+      input.value = val;
+      input.addEventListener("change", function(){
+        var v = clamp(parseInt(input.value,10) || 0, 0, s.total);
+        input.value = v;
+        setOverride(s.id, v);
+        render();
+      });
+      editWrap.appendChild(input);
+      var span = document.createElement("span");
+      span.textContent = " / " + s.total + " (" + pct(val/s.total) + ")";
+      editWrap.appendChild(span);
+      wrap.appendChild(editWrap);
+      side.appendChild(wrap);
+    });
+  }
+
+  // ---------- live station split ----------
+  // Time Memoria 3.7.7 (export fmt 2) carries quests.byExp: each expansion's
+  // [done, total], the same figures as the Overview tab's expansion rows. When
+  // the export has it, the stations are read from it directly and nothing is
+  // estimated.
+  //
+  // Older exports do not, and for those EXPANSIONS is the fallback: the 18 Oct
+  // 2026 character-screen reading. The split is then derived: the export's own
+  // quests.overall is ground truth, and every quest above that pinned baseline
+  // goes into the earliest station that is still short. Kaye works the line in
+  // strict expansion order, so the earliest unfinished station is where the
+  // work is going; a station that fills up spills the remainder into the next.
+  function validByExp(byExp){
+    if (!Array.isArray(byExp) || byExp.length !== EXPANSIONS.length) return false;
+    for (var i=0;i<byExp.length;i++){
+      if (!Array.isArray(byExp[i]) || !isFinite(byExp[i][0]) || !isFinite(byExp[i][1])) return false;
+    }
+    return true;
+  }
+
+  function stationsFor(overall, byExp){
+    var out = [];
+    var pinnedTotal = 0;
+    var exact = validByExp(byExp);
+    for (var i=0;i<EXPANSIONS.length;i++){
+      var e = EXPANSIONS[i];
+      out.push({key:e.key, name:e.name,
+        current: exact ? Number(byExp[i][0]) : e.current,
+        total: exact ? Number(byExp[i][1]) : e.total,
+        msqTotal:e.msqTotal, cats:e.cats, added:0});
+      pinnedTotal += e.current;
+    }
+    if (exact || overall == null) return out;
+
+    var spare = overall - pinnedTotal;
+    if (spare <= 0) return out;
+    for (var j=0;j<out.length && spare > 0; j++){
+      var room = out[j].total - out[j].current;
+      if (room <= 0) continue;
+      var give = Math.min(room, spare);
+      out[j].current += give;
+      out[j].added = give;
+      spare -= give;
+    }
+    return out;
+  }
+
+  function renderLineMap(snap){
+    var map = document.getElementById("lineMap");
+    map.innerHTML = "";
+    var stations = stationsFor(snap ? snap.overall : null, snap ? snap.byExp : null);
+    var firstIncomplete = null;
+    for (var i=0;i<stations.length;i++){
+      if (stations[i].current < stations[i].total){ firstIncomplete = stations[i].key; break; }
+    }
+
+    stations.forEach(function(exp){
+      var state = exp.current >= exp.total ? "done" : (exp.key === firstIncomplete ? "active" : "queued");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "station " + state + (state==="queued"?" locked":"");
+      btn.setAttribute("aria-expanded","false");
+
+      var stop = document.createElement("div"); stop.className = "stop";
+      var name = document.createElement("div"); name.className = "st-name"; name.textContent = exp.name;
+      var pctEl = document.createElement("div"); pctEl.className = "st-pct"; pctEl.textContent = pct(exp.current/exp.total);
+      var tag = document.createElement("div"); tag.className = "st-tag";
+      tag.textContent = state === "done" ? "Cleared" : (state === "active" ? "Now boarding" : "Queued");
+
+      btn.appendChild(stop); btn.appendChild(name); btn.appendChild(pctEl); btn.appendChild(tag);
+      if (exp.added > 0){
+        var derived = document.createElement("div");
+        derived.className = "st-derived";
+        derived.textContent = "incl. " + exp.added + " unsplit";
+        derived.title = "Quests the export counts but cannot split by expansion. Assigned to this station by expansion order, not read from the game.";
+        btn.appendChild(derived);
+      }
+      btn.addEventListener("click", function(){ toggleDetail(exp.key); });
+      map.appendChild(btn);
+    });
+
+    var detail = document.createElement("div");
+    detail.className = "station-detail";
+    detail.id = "stationDetail";
+    map.appendChild(detail);
+  }
+
+  var openStation = null;
+  function toggleDetail(key){
+    var detail = document.getElementById("stationDetail");
+    if (openStation === key){
+      detail.classList.remove("open");
+      openStation = null;
+      detail.innerHTML = "";
+      return;
+    }
+    openStation = key;
+    var snap = loadJSON(LS_LATEST, null);
+    var exp = stationsFor(snap ? snap.overall : null, snap ? snap.byExp : null).filter(function(e){ return e.key === key; })[0];
+    var overrides = getOverrides();
+
+    detail.innerHTML = "";
+    detail.classList.add("open");
+    var wrap = document.createElement("div");
+    wrap.className = "cat-rows";
+
+    var msqCurrent = snap ? safeGet(snap, "msqBreakdown." + exp.key, null) : null;
+    barRow(wrap, "Main Scenario", msqCurrent, exp.msqTotal, {showCount:true});
+
+    Object.keys(exp.cats).forEach(function(ck){
+      var overrideKey = exp.key + "." + ck;
+      var val = overrides[overrideKey] != null ? overrides[overrideKey] : exp.cats[ck];
+      var rowWrap = document.createElement("div");
+      rowWrap.style.display = "grid";
+      rowWrap.style.gridTemplateColumns = "120px 1fr 110px";
+      rowWrap.style.gap = "10px";
+      rowWrap.style.alignItems = "center";
+
+      var l = document.createElement("div"); l.className="cat-label"; l.textContent = EXP_CAT_LABELS[ck];
+      rowWrap.appendChild(l);
+
+      var track = document.createElement("div"); track.className = "bar-track";
+      var fill = document.createElement("div");
+      fill.className = val == null ? "bar-fill unknown" : "bar-fill";
+      if (val != null) fill.style.width = clamp(val*100,0,100)+"%";
+      track.appendChild(fill);
+      rowWrap.appendChild(track);
+
+      var editWrap = document.createElement("div");
+      editWrap.style.display = "flex"; editWrap.style.gap="4px"; editWrap.style.alignItems="center";
+      var input = document.createElement("input");
+      input.type = "number"; input.min="0"; input.max="100"; input.style.width="50px";
+      input.style.fontFamily = "var(--font-mono)"; input.style.fontSize="12px";
+      input.style.background="var(--surface-2)"; input.style.border="1px solid var(--border)";
+      input.style.borderRadius="var(--radius)"; input.style.color="var(--text)"; input.style.padding="3px 5px";
+      input.value = val == null ? "" : Math.round(val*100);
+      input.placeholder = "%";
+      input.addEventListener("change", function(){
+        var v = input.value === "" ? null : clamp(parseInt(input.value,10)||0,0,100)/100;
+        setOverride(overrideKey, v);
+        render();
+        toggleDetail(null);
+        toggleDetail(key);
+      });
+      editWrap.appendChild(input);
+      var pctLbl = document.createElement("span");
+      pctLbl.className = "cat-pct"; pctLbl.style.textAlign="left";
+      pctLbl.textContent = val == null ? "not yet checked" : "";
+      editWrap.appendChild(pctLbl);
+      rowWrap.appendChild(editWrap);
+
+      wrap.appendChild(rowWrap);
+    });
+
+    detail.appendChild(wrap);
+  }
+
+  function jobLevelMarkup(name, level){
+    var cap = CAP[name] || DEFAULT_CAP;
+    var row = document.createElement("div");
+    row.className = "job-row";
+    var nameEl = document.createElement("div");
+    var lvlEl = document.createElement("div");
+    var capEl = document.createElement("div");
+    lvlEl.className = "job-lvl";
+    capEl.className = "job-cap";
+
+    var lvl = level == null ? 0 : level;
+    var whole = Math.floor(lvl);
+    var frac = Math.round((lvl - whole) * 100);
+
+    nameEl.className = whole === 0 ? "job-name dim" : "job-name";
+    nameEl.textContent = name;
+
+    if (whole >= cap){
+      lvlEl.innerHTML = whole + '<span class="frac"></span>';
+      capEl.className = "job-cap cap-max";
+      capEl.textContent = "MAX";
+    } else if (whole === 0){
+      lvlEl.className = "job-lvl dim";
+      lvlEl.textContent = "—";
+      capEl.textContent = "";
+    } else {
+      lvlEl.innerHTML = whole + '<span class="frac"> +' + frac + '%</span>';
+      capEl.textContent = "/ " + cap;
+      var mini = document.createElement("div");
+      mini.className = "mini-bar";
+      var fill = document.createElement("i");
+      fill.style.width = clamp((whole/cap)*100,0,100) + "%";
+      mini.appendChild(fill);
+      nameEl.appendChild(mini);
+    }
+
+    row.appendChild(nameEl); row.appendChild(lvlEl); row.appendChild(capEl);
+    return row;
+  }
+
+  function renderRoster(snap){
+    var combat = document.getElementById("combatRoster");
+    var craft = document.getElementById("craftRoster");
+    combat.innerHTML = ""; craft.innerHTML = "";
+    var combatData = snap ? snap.combat : {};
+    var craftData = snap ? snap.craft : {};
+    var gatherData = snap ? snap.gather : {};
+
+    COMBAT_ROLES.forEach(function(role){
+      var group = document.createElement("div");
+      group.className = "role-group";
+      var title = document.createElement("div");
+      title.className = "role-title";
+      title.textContent = role.title;
+      group.appendChild(title);
+      role.jobs.forEach(function(j){
+        group.appendChild(jobLevelMarkup(j, combatData[j]));
+      });
+      combat.appendChild(group);
+    });
+
+    var craftGroup = document.createElement("div");
+    craftGroup.className = "role-group";
+    var craftTitle = document.createElement("div");
+    craftTitle.className = "role-title"; craftTitle.textContent = "Disciples of the Hand";
+    craftGroup.appendChild(craftTitle);
+    CRAFT_JOBS.forEach(function(j){ craftGroup.appendChild(jobLevelMarkup(j, craftData[j])); });
+    craft.appendChild(craftGroup);
+
+    var gatherGroup = document.createElement("div");
+    gatherGroup.className = "role-group";
+    var gatherTitle = document.createElement("div");
+    gatherTitle.className = "role-title"; gatherTitle.textContent = "Disciples of the Land";
+    gatherGroup.appendChild(gatherTitle);
+    GATHER_JOBS.forEach(function(j){ gatherGroup.appendChild(jobLevelMarkup(j, gatherData[j])); });
+    craft.appendChild(gatherGroup);
+  }
+
+  function renderSocieties(snap){
+    var grid = document.getElementById("societyGrid");
+    grid.innerHTML = "";
+    var list = snap && snap.societies ? snap.societies : [];
+    list.forEach(function(s){
+      var isArr = ARR_TRIBES.indexOf(s.name) !== -1;
+      var card = document.createElement("div");
+      card.className = "soc-card" + (isArr ? "" : " locked");
+      var name = document.createElement("div");
+      name.className = "soc-name"; name.textContent = s.name;
+      var rank = document.createElement("div");
+      rank.className = "soc-rank";
+      rank.textContent = "Rank " + s.rank + (s.needed ? " · " + s.points + "/" + s.needed : "");
+      card.appendChild(name); card.appendChild(rank);
+      if (s.needed){
+        var barWrap = document.createElement("div");
+        barWrap.className = "soc-bar bar-track";
+        var fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = clamp((s.points/s.needed)*100,0,100) + "%";
+        barWrap.appendChild(fill);
+        card.appendChild(barWrap);
+      }
+      grid.appendChild(card);
+    });
+    if (!list.length){
+      grid.innerHTML = '<p class="history-empty">Import a snapshot to see tribe standings.</p>';
+    }
+  }
+
+  // Day 1 is the first export on record rather than character creation: there is
+  // nothing to draw before the page had data, and a chart that spends a quarter
+  // of its width on an empty stretch says less about the part that matters.
+  function renderHistory(){
+    var hist = loadJSON(LS_HISTORY, []);
+    var container = document.getElementById("historyChart");
+    var note = document.getElementById("historyNote");
+    if (hist.length < 2){
+      container.innerHTML = '<p class="history-empty">Import at least two snapshots to see a trend.</p>';
+      if (note) note.textContent = "";
+      renderCheckpoints(null);
+      return;
+    }
+
+    var pts = [];
+    for (var i=0;i<hist.length;i++){
+      var t = Date.parse(hist[i].exported);
+      if (!isNaN(t)) pts.push({t:t, v:Number(hist[i].overall) || 0});
+    }
+    pts.sort(function(a,b){ return a.t - b.t; });
+
+    var playStart = Date.parse(PLAY_START_INSTANT);
+    var target = Date.parse(TARGET_INSTANT);
+    var rate = OVERALL_TOTAL / ((target - playStart) / 86400000);
+    var left = dayStartAtOrBefore(pts[0].t);
+
+    var w = 1000, h = 160, padL = 40, padR = 12, padT = 14, padB = 24;
+    function x(ms){ return padL + clamp((ms - left) / (target - left), 0, 1) * (w - padL - padR); }
+    function y(v){ return padT + (1 - clamp(v / OVERALL_TOTAL, 0, 1)) * (h - padT - padB); }
+
+    var actual = pts.map(function(p, i){ return (i === 0 ? "M" : "L") + x(p.t).toFixed(1) + "," + y(p.v).toFixed(1); }).join(" ");
+
+    // The schedule starts at whatever it already asked for on day 1 — it has
+    // been climbing since 11 Jul, so it does not begin this chart at zero.
+    var scheduleAtLeft = rate * ((left - playStart) / 86400000);
+    var schedule = "M" + x(left).toFixed(1) + "," + y(scheduleAtLeft).toFixed(1) +
+      " L" + x(target).toFixed(1) + "," + y(OVERALL_TOTAL).toFixed(1);
+
+    // Projection: the pace actually held since day 1, carried forward from the
+    // last export. Drawn to whichever comes first, the target count or the
+    // target date, so the line never leaves the plot.
+    var lastPt = pts[pts.length-1];
+    var elapsed = (lastPt.t - pts[0].t) / 86400000;
+    var pace = elapsed > 0.5 ? (lastPt.v - pts[0].v) / elapsed : 0;
+    var projection = "", finishMs = null;
+    if (pace > 0){
+      finishMs = lastPt.t + ((OVERALL_TOTAL - lastPt.v) / pace) * 86400000;
+      var endMs = Math.min(finishMs, target);
+      var endV = lastPt.v + pace * ((endMs - lastPt.t) / 86400000);
+      projection = "M" + x(lastPt.t).toFixed(1) + "," + y(lastPt.v).toFixed(1) +
+        " L" + x(endMs).toFixed(1) + "," + y(endV).toFixed(1);
+    }
+
+    var svg = '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+      '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (h-padB) + '" stroke="var(--border)" stroke-width="1"/>' +
+      '<line x1="' + padL + '" y1="' + (h-padB) + '" x2="' + (w-padR) + '" y2="' + (h-padB) + '" stroke="var(--border)" stroke-width="1"/>' +
+      '<path d="' + schedule + '" fill="none" stroke="var(--locked)" stroke-width="1.5" stroke-dasharray="6 5"/>' +
+      (projection ? '<path d="' + projection + '" fill="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="2 3"/>' : '') +
+      '<path d="' + actual + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' +
+      '<circle cx="' + x(lastPt.t).toFixed(1) + '" cy="' + y(lastPt.v).toFixed(1) + '" r="4.5" fill="var(--accent)"/>' +
+      '</svg>';
+    container.innerHTML = svg;
+
+    if (note){
+      if (!pace){
+        note.textContent = "";
+      } else {
+        var lateDays = Math.round((finishMs - target) / 86400000);
+        note.textContent = "At " + pace.toFixed(1) + "/day since day 1, the " + OVERALL_TOTAL.toLocaleString() + "th quest arrives around " +
+          fmtDate(new Date(finishMs)) + " — " +
+          (lateDays > 0 ? lateDays + " days after the last call." : Math.abs(lateDays) + " days before the last call.");
+      }
+    }
+
+    renderCheckpoints({pts:pts, left:left, rate:rate, playStart:playStart});
+  }
+
+  // Every fifteenth day since day 1, on the same carry-forward rule the Service
+  // Day table uses: a checkpoint takes the last export at or before it.
+  var CHECKPOINT_DAYS = 15;
+  function renderCheckpoints(data){
+    var body = document.getElementById("checkpointBody");
+    if (!body) return;
+    body.innerHTML = "";
+    if (!data){ return; }
+
+    var pts = data.pts, left = data.left, rate = data.rate, playStart = data.playStart;
+    var now = Date.now();
+    var marks = [];
+    for (var n = 0; ; n++){
+      var at = left + n * CHECKPOINT_DAYS * 86400000;
+      if (at > now) break;
+      marks.push(at);
+    }
+    if (marks.length && now - marks[marks.length-1] > 3600000) marks.push(now);
+
+    var prev = null;
+    marks.forEach(function(at, i){
+      var value = pts[0].v;
+      for (var j=0;j<pts.length;j++){ if (pts[j].t <= at) value = pts[j].v; }
+
+      var tr = document.createElement("tr");
+      function td(text, cls, title){
+        var cell = document.createElement("td");
+        if (cls) cell.className = cls;
+        if (title) cell.title = title;
+        cell.textContent = text;
+        tr.appendChild(cell);
+      }
+
+      var isNow = i === marks.length - 1 && at === now;
+      var dayNumber = Math.round((at - left) / 86400000) + 1;
+      td("Day " + dayNumber + (isNow ? " · now" : ""), "station-name" + (isNow ? " today-row" : ""));
+      td(fmtDate(new Date(at)));
+      td(String(value));
+
+      if (prev == null){
+        td("—");
+        td("—");
+      } else {
+        var gained = value - prev.value;
+        var days = (at - prev.at) / 86400000;
+        td("+" + gained);
+        td(days > 0 ? (gained / days).toFixed(1) + "/day" : "—");
+      }
+
+      var owed = rate * ((at - playStart) / 86400000);
+      var gap = Math.round(value - owed);
+      td((gap > 0 ? "+" : "") + gap, "schedule-delta " + (gap > 2 ? "good" : gap < -2 ? "bad" : "neutral"),
+        "The schedule asked for " + Math.round(owed) + " by this point.");
+
+      body.appendChild(tr);
+      prev = {at:at, value:value};
+    });
+  }
+
+  // The 31 Aug character-screen reading, which is where this page's history
+  // starts. Used for a leve-free pace until enough history points carry their
+  // own levequest count to work it out directly.
+  var BASELINE = {at:"2026-08-31T06:15:21Z", msq:805, era:39, side:295, allied:44, class:231, leve:143};
+
+  function renderNoLeve(status, snap){
+    var body = document.getElementById("noLeveBody");
+    var note = document.getElementById("noLeveNote");
+    if (!body) return;
+    body.innerHTML = "";
+    if (note) note.textContent = "";
+    if (!status.hasSnap || !snap){ return; }
+
+    var leveTotal = 0;
+    for (var i=0;i<CATEGORY_META.length;i++) if (CATEGORY_META[i].key === "leve") leveTotal = CATEGORY_META[i].total;
+
+    var target = new Date(TARGET_INSTANT);
+    var daysLeft = Math.max(0.5, (target.getTime() - Date.now()) / 86400000);
+
+    var withLeve = {total:OVERALL_TOTAL, done:snap.overall};
+    var without = {total:OVERALL_TOTAL - leveTotal, done:snap.overall - (snap.cats.leve || 0)};
+    [withLeve, without].forEach(function(m){
+      m.remaining = m.total - m.done;
+      m.needed = m.remaining / daysLeft;
+      m.pct = m.done / m.total;
+    });
+
+    // A leve-free pace needs two readings that both know their levequest count.
+    // History only started recording it today, so until there are two, the
+    // 31 Aug baseline stands in — it is the same reading the ledger defaults to.
+    var hist = loadJSON(LS_HISTORY, []);
+    var tagged = hist.filter(function(h){ return typeof h.leve === "number"; });
+    var paceFrom, paceAll, paceNo, paceLabel = "Your pace";
+    // Only a full week of exports that carry their levequest count is trusted:
+    // a shorter stretch is exactly what read 0.6/day across a 48-hour outage.
+    function taggedAt(ms){
+      var found = null;
+      for (var k=0;k<tagged.length;k++){ if (Date.parse(tagged[k].exported) <= ms) found = tagged[k]; }
+      return found;
+    }
+    var weekFrom = lastWeeklyReset(Date.now());
+    var weekDays = playableDays(weekFrom, Date.now());
+    var atStart = taggedAt(weekFrom), atEnd = tagged.length ? tagged[tagged.length-1] : null;
+    if (atStart && atEnd){
+      var gainAll = atEnd.overall - atStart.overall;
+      // Same rule as the masthead: nothing yet reads 0, anything else waits
+      // six hours for a rate rather than reading in the hundreds.
+      if (gainAll === 0 || weekDays >= 0.25){
+        paceAll = weekDays > 0 ? gainAll / weekDays : 0;
+        paceNo = weekDays > 0 ? ((atEnd.overall - atEnd.leve) - (atStart.overall - atStart.leve)) / weekDays : 0;
+        paceFrom = "this reset week, since Tuesday 08:00 UTC";
+        paceLabel = "Your pace, this reset week";
+      }
+    }
+    if (paceNo == null){
+      var baseAll = BASELINE.msq + BASELINE.era + BASELINE.side + BASELINE.allied + BASELINE.class + BASELINE.leve;
+      var baseNo = baseAll - BASELINE.leve;
+      var daysSince = (Date.parse(snap.exported) - Date.parse(BASELINE.at)) / 86400000;
+      if (daysSince > 0.5){
+        paceAll = (snap.overall - baseAll) / daysSince;
+        paceNo = (without.done - baseNo) / daysSince;
+        paceFrom = "the 31 Aug reading, until a whole reset week of exports records its levequest count";
+        paceLabel = "Your pace, since 31 Aug";
+      }
+    }
+
+    function row(label, a, b, title){
+      var tr = document.createElement("tr");
+      function td(text, cls){
+        var cell = document.createElement("td");
+        if (cls) cell.className = cls;
+        cell.textContent = text;
+        tr.appendChild(cell);
+      }
+      td(label, "station-name");
+      td(a);
+      td(b, "schedule-delta good");
+      if (title) tr.title = title;
+      body.appendChild(tr);
+    }
+
+    row("Target", withLeve.total.toLocaleString(), without.total.toLocaleString());
+    row("Done", withLeve.done.toLocaleString(), without.done.toLocaleString());
+    row("Complete", pct(withLeve.pct), pct(without.pct));
+    row("Remaining", withLeve.remaining.toLocaleString(), without.remaining.toLocaleString());
+    row("Needed per day", withLeve.needed.toFixed(1), without.needed.toFixed(1),
+      "To land on " + fmtTarget() + ".");
+
+    if (paceNo != null){
+      row(paceLabel, paceAll.toFixed(1) + "/day", paceNo.toFixed(1) + "/day",
+        "Measured from " + paceFrom + ".");
+
+      function finish(remaining, pace){
+        if (pace <= 0) return "no quests yet this week";
+        return fmtDate(new Date(Date.now() + (remaining / pace) * 86400000));
+      }
+      row("Finishing", finish(withLeve.remaining, paceAll), finish(without.remaining, paceNo),
+        "At the pace on the row above, held from here.");
+    }
+
+    if (note){
+      // The allowance ceiling is the whole reason this section exists, so it is
+      // stated rather than left to be worked out.
+      var leveLeft = leveTotal - (snap.cats.leve || 0);
+      var allowances = Math.round(daysLeft * 6);
+      note.textContent = leveLeft + " levequests remain and allowances arrive at 6 a day, so only about " +
+        allowances.toLocaleString() + " can exist before " + fmtTarget() + " — " +
+        (allowances >= leveLeft
+          ? "enough, with " + (allowances - leveLeft).toLocaleString() + " to spare."
+          : (leveLeft - allowances).toLocaleString() + " short of the number needed, whatever the pace.");
+    }
+  }
+
+  function renderSchedule(status){
+    var body = document.getElementById("scheduleBody");
+    body.innerHTML = "";
+    if (!status.hasSnap){
+      var emptyRow = document.createElement("tr");
+      var emptyTd = document.createElement("td");
+      emptyTd.colSpan = 5;
+      emptyTd.style.color = "var(--text-faint)";
+      emptyTd.textContent = "Import a snapshot to build the timetable.";
+      emptyRow.appendChild(emptyTd);
+      body.appendChild(emptyRow);
+      return;
+    }
+
+    var cumulative = 0;
+    var importedMs = status.importedDate.getTime();
+    var stations = stationsFor(status.overall, status.byExp);
+
+    stations.forEach(function(exp){
+      var expRemaining = Math.max(0, exp.total - exp.current);
+      cumulative += expRemaining;
+
+      var row = document.createElement("tr");
+
+      var nameTd = document.createElement("td");
+      nameTd.className = "station-name" + (expRemaining === 0 ? " dim" : "");
+      nameTd.textContent = exp.name;
+      row.appendChild(nameTd);
+
+      var remTd = document.createElement("td");
+      remTd.textContent = expRemaining === 0 ? "done" : (expRemaining + (exp.added > 0 ? " *" : ""));
+      row.appendChild(remTd);
+
+      var targetTd = document.createElement("td");
+      var projTd = document.createElement("td");
+      var deltaTd = document.createElement("td");
+
+      if (expRemaining === 0){
+        targetTd.textContent = "done";
+        projTd.textContent = "done";
+        deltaTd.textContent = "—";
+      } else {
+        var targetDate = new Date(importedMs + (cumulative/status.requiredPace)*86400000);
+        targetTd.textContent = fmtDate(targetDate);
+
+        if (status.avgPace > 0){
+          var projDate = new Date(importedMs + (cumulative/status.avgPace)*86400000);
+          projTd.textContent = fmtDate(projDate);
+          var deltaDays = Math.round((projDate.getTime()-targetDate.getTime())/86400000);
+          deltaTd.className = "schedule-delta " + (deltaDays > 2 ? "bad" : deltaDays < -2 ? "good" : "neutral");
+          deltaTd.textContent = deltaDays === 0 ? "on time" : (deltaDays > 0 ? "+" + deltaDays + "d" : deltaDays + "d");
+        } else {
+          projTd.textContent = "—";
+          deltaTd.textContent = "—";
+        }
+      }
+      row.appendChild(targetTd); row.appendChild(projTd); row.appendChild(deltaTd);
+      body.appendChild(row);
+    });
+
+    var note = document.getElementById("scheduleNote");
+    if (note){
+      var assigned = 0;
+      for (var s=0;s<stations.length;s++){ assigned += stations[s].added; }
+      var one = assigned === 1;
+      note.textContent = assigned > 0
+        ? "* " + assigned + (one ? " quest" : " quests") + " finished since the 18 Oct station reading " + (one ? "is" : "are") +
+          " counted in the total but cannot be split by expansion from the export. " + (one ? "It is" : "They are") +
+          " assigned to the earliest unfinished station, so that station reads high and the ones after it read low. " +
+          "Re-read the six figures from the character screen to make this exact."
+        : "";
+      maybeWarnUnsplit(assigned, stations);
+    }
+  }
+
+  // ---------- service day ----------
+  // The day boundary sits in the quiet hours, picked from the export history
+  // rather than guessed: 17:00 in Asia/Tokyo, which is 08:00 UTC all year
+  // because Japan keeps no daylight saving — 04:00 Eastern in summer, 03:00 in
+  // winter. Across 53 exports nothing falls within 45 minutes of it and no
+  // sitting is cut in half, where the old 07:00 Eastern boundary cut one and
+  // midnight JST (the game's own reset) cut three. Everything else stays UTC.
+  var DAY_ZONE = "Asia/Tokyo";
+  var DAY_START_HOUR = 17;
+  var LS_DAYS_OPEN = "eorzeaLine.daysOpen";
+  var LS_GAP_ASSIGN = "eorzeaLine.gapAssign";
+
+  var zoneFmt = null;
+  function zoneOffsetMs(ms){
+    try{
+      if (!zoneFmt){
+        zoneFmt = new Intl.DateTimeFormat("en-US", {
+          timeZone: DAY_ZONE, hourCycle: "h23",
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+      }
+      var parts = zoneFmt.formatToParts(new Date(ms));
+      var p = {};
+      for (var i=0;i<parts.length;i++){ p[parts[i].type] = parts[i].value; }
+      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+      return asUTC - ms;
+    }catch(e){
+      // No tz database in this browser: fall back to the viewer's own clock,
+      // which for this page's one reader is the same Eastern zone.
+      return -new Date(ms).getTimezoneOffset() * 60000;
+    }
+  }
+  // Wall-clock time in DAY_ZONE back to an instant. Two passes, because the
+  // offset to subtract is itself the offset in force at the answer.
+  function wallToMs(y, mo, d, h){
+    var base = Date.UTC(y, mo, d, h);
+    var t = base - zoneOffsetMs(base);
+    return base - zoneOffsetMs(t);
+  }
+  function dayStartAtOrBefore(ms){
+    var local = new Date(ms + zoneOffsetMs(ms));
+    var y = local.getUTCFullYear(), mo = local.getUTCMonth(), d = local.getUTCDate();
+    if (local.getUTCHours() < DAY_START_HOUR){
+      var prev = new Date(Date.UTC(y, mo, d) - 86400000);
+      y = prev.getUTCFullYear(); mo = prev.getUTCMonth(); d = prev.getUTCDate();
+    }
+    return wallToMs(y, mo, d, DAY_START_HOUR);
+  }
+  // +25h clears the shortest possible day, so a DST change cannot skip or
+  // repeat a boundary.
+  function nextDayStart(ms){ return dayStartAtOrBefore(ms + 25*3600000); }
+  function fmtDayLabel(ms){
+    return new Date(ms).toLocaleDateString("en-US", {day:"numeric", month:"short", timeZone: DAY_ZONE});
+  }
+  function fmtSpan(ms){
+    if (ms <= 0) return "closed";
+    var totalMinutes = Math.floor(ms / 60000);
+    var h = Math.floor(totalMinutes / 60), m = totalMinutes % 60;
+    return h + "h " + (m < 10 ? "0" : "") + m + "m";
+  }
+
+  // One row per service day from the first export to today. A day's opening
+  // count is the last export at or before its boundary, carried forward, so
+  // nothing done before the first export of the morning is lost.
+  function buildDays(){
+    var hist = loadJSON(LS_HISTORY, []);
+    var pts = [];
+    for (var i=0;i<hist.length;i++){
+      var t = Date.parse(hist[i].exported);
+      if (!isNaN(t)) pts.push({t:t, v:Number(hist[i].overall) || 0});
+    }
+    pts.sort(function(a,b){ return a.t - b.t; });
+    if (!pts.length) return [];
+
+    var days = [];
+    var cursor = dayStartAtOrBefore(pts[0].t);
+    var todayStart = dayStartAtOrBefore(Date.now());
+    var guard = 0;
+    while (cursor <= todayStart && guard++ < 400){
+      var end = nextDayStart(cursor);
+      var baseline = null, inDay = [];
+      for (var j=0;j<pts.length;j++){
+        if (pts[j].t <= cursor) baseline = pts[j];
+        else if (pts[j].t < end) inDay.push(pts[j]);
+      }
+      var open = baseline ? baseline.v : pts[0].v;
+      var close = inDay.length ? inDay[inDay.length-1].v : open;
+      days.push({
+        start: cursor,
+        end: end,
+        open: open,
+        close: close,
+        gain: close - open,
+        snaps: inDay.length,
+        baselineAgeH: baseline ? (cursor - baseline.t)/3600000 : null,
+        // 0 means the day's first export agreed with the carried-forward count,
+        // so nothing was finished in the gap. Above 0 is what actually costs you
+        // accuracy. null means no export that day, so there is nothing to check.
+        gapQuests: inDay.length ? inDay[0].v - open : null,
+        assignedAway: 0,
+        keptToday: 0,
+        assignedIn: 0,
+        isFirst: days.length === 0,
+        isToday: cursor === todayStart
+      });
+      cursor = end;
+    }
+
+    // Moving a day's gap backwards raises that day's opening count and the
+    // previous day's closing count by the same number, so the series stays
+    // continuous and no quest is counted twice or lost.
+    var assigns = loadJSON(LS_GAP_ASSIGN, {});
+    for (var k=1;k<days.length;k++){
+      var d = days[k];
+      if (!d.gapQuests || d.gapQuests <= 0) continue;
+      if (assigns[String(d.start)] === "today"){ d.keptToday = d.gapQuests; continue; }
+      if (assigns[String(d.start)] !== "prev") continue;
+      d.open += d.gapQuests;
+      d.assignedAway = d.gapQuests;
+      days[k-1].close += d.gapQuests;
+      days[k-1].assignedIn += d.gapQuests;
+    }
+    for (var m=0;m<days.length;m++){ days[m].gain = days[m].close - days[m].open; }
+    // Where the line starts: export 001, its instant and its count.
+    days.firstT = pts[0].t;
+    days.firstV = pts[0].v;
+    return days;
+  }
+
+  function renderDays(status){
+    var readouts = document.getElementById("dayReadouts");
+    var body = document.getElementById("dayBody");
+    if (!readouts || !body) return;
+    readouts.innerHTML = "";
+    body.innerHTML = "";
+
+    var days = buildDays();
+    if (!days.length){
+      readouts.innerHTML = '<p class="history-empty">Import an export to open the first service day.</p>';
+      return;
+    }
+
+    var today = days[days.length-1];
+    var target = status && status.requiredPace ? Math.ceil(status.requiredPace) : null;
+    var left = target == null ? null : Math.max(0, target - today.gain);
+
+    function stat(label, value, sub, accent){
+      var wrap = document.createElement("div");
+      wrap.className = "day-stat";
+      var l = document.createElement("span"); l.className = "label"; l.textContent = label;
+      var v = document.createElement("span"); v.className = "value num" + (accent ? " accent" : ""); v.textContent = value;
+      var s = document.createElement("span"); s.className = "sub"; s.textContent = sub;
+      wrap.appendChild(l); wrap.appendChild(v); wrap.appendChild(s);
+      readouts.appendChild(wrap);
+    }
+
+    stat("Opened at", String(today.open), fmtDateTime(new Date(today.start)));
+    stat("Now", String(today.close), today.snaps + (today.snaps === 1 ? " export today" : " exports today"));
+    stat("Today", (today.gain >= 0 ? "+" : "") + today.gain,
+      target == null ? "no target yet" : (left === 0 ? "day's target met" : left + " more to reach " + target), true);
+    stat("Day closes in", fmtSpan(today.end - Date.now()), fmtDateTime(new Date(today.end)));
+
+    // Only the day now open is on show. Every earlier day is built into the
+    // table but kept hidden until the reader asks for it, and that choice is
+    // remembered in this browser.
+    var expanded = loadJSON(LS_DAYS_OPEN, false) === true;
+    var pace = status && status.dailyRate ? status.dailyRate : null;
+    var firstT = days.firstT, firstV = days.firstV;
+    var rows = days.slice().reverse();
+    rows.forEach(function(d, i){
+      var tr = document.createElement("tr");
+      function gapButton(d, answer, label, title){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "secondary gap-btn";
+        b.textContent = label;
+        b.title = title;
+        b.addEventListener("click", function(){
+          var a = loadJSON(LS_GAP_ASSIGN, {});
+          if (answer) a[String(d.start)] = answer; else delete a[String(d.start)];
+          saveJSON(LS_GAP_ASSIGN, a);
+          renderDays(computeStatus(loadJSON(LS_LATEST, null)));
+        });
+        return b;
+      }
+      function td(text, cls, title){
+        var cell = document.createElement("td");
+        if (cls) cell.className = cls;
+        if (title) cell.title = title;
+        cell.textContent = text;
+        tr.appendChild(cell);
+      }
+      td(fmtDayLabel(d.start) + (d.isToday ? " · today" : ""),
+        "station-name" + (d.snaps ? "" : " dim") + (d.isToday ? " today-row" : ""));
+      td(String(d.open));
+      td(d.snaps ? String(d.close) : "—");
+      td((d.gain > 0 ? "+" : "") + d.gain, "",
+        d.assignedIn > 0 ? "Includes " + d.assignedIn + " moved back from " + fmtDayLabel(d.end + 1000) + "." : "");
+      // Today is still open, and the first day started mid-way through, so
+      // neither can be compared against a full day's schedule pace.
+      if (d.isToday || !pace || d.baselineAgeH == null){
+        td("—");
+      } else {
+        var delta = Math.round(d.gain - pace);
+        td((delta > 0 ? "+" : "") + delta, "schedule-delta " + (delta > 2 ? "good" : delta < -2 ? "bad" : "neutral"));
+      }
+
+      // Everything done since export 001, against everything the schedule asked
+      // for over the same stretch. The day still running is measured to now, so
+      // the top row moves during the day rather than jumping at the boundary.
+      if (!pace || firstT == null){
+        td("—");
+      } else {
+        var endMs = d.isToday ? Date.now() : d.end;
+        var owed = pace * ((endMs - firstT) / 86400000);
+        var run = Math.round((d.close - firstV) - owed);
+        td((run > 0 ? "+" : "") + run,
+          "schedule-delta " + (run > 2 ? "good" : run < -2 ? "bad" : "neutral"),
+          "Since the first export: " + (d.close - firstV) + " done against " + Math.round(owed) + " asked for by " +
+          fmtDateTime(new Date(endMs)) + ".");
+      }
+      td(String(d.snaps));
+      var ageCell = document.createElement("td");
+      // A second before this day opened is 06:59 local, which is still the same
+      // calendar date — the previous SERVICE day has to be resolved, not dated.
+      var prevLabel = fmtDayLabel(dayStartAtOrBefore(d.start - 1000));
+      if (d.baselineAgeH == null){
+        ageCell.textContent = "first export";
+        ageCell.title = "The first export on record. There is no earlier count to carry forward.";
+      } else {
+        var age = d.baselineAgeH.toFixed(1) + "h";
+        if (d.assignedAway > 0){
+          ageCell.className = "age-ok";
+          ageCell.textContent = age + " · " + d.assignedAway + " moved to " + prevLabel;
+          ageCell.title = "You placed these before the day opened, so they count toward " + prevLabel + ".";
+          ageCell.appendChild(gapButton(d, null, "undo", "Count them toward this day again"));
+        } else if (d.gapQuests === 0){
+          ageCell.className = "age-ok";
+          ageCell.textContent = age + " · confirmed";
+          ageCell.title = "The day's first export matched this opening count exactly, so nothing was finished in the gap. The age of the carried figure does not matter here.";
+        } else if (d.keptToday > 0){
+          ageCell.className = "age-ok";
+          ageCell.textContent = age + " · +" + d.keptToday + " kept on " + fmtDayLabel(d.start);
+          ageCell.title = "You were logged off when the day opened, so the last export before it is as good as one taken at login — these were finished after the boundary.";
+          ageCell.appendChild(gapButton(d, null, "undo", "Mark them as unseen again"));
+        } else if (d.gapQuests > 0){
+          ageCell.className = "age-warn";
+          ageCell.textContent = age + " · +" + d.gapQuests + " unseen";
+          ageCell.title = d.gapQuests + " quest" + (d.gapQuests === 1 ? " was" : "s were") + " already done by the day's first export. Nothing in the export says which side of the boundary they fell on, so they count toward this day until you say otherwise.";
+          ageCell.appendChild(gapButton(d, "today", "✓ " + fmtDayLabel(d.start),
+            "I was logged off when the day opened, so these are this day's"));
+          if (!d.isFirst) ageCell.appendChild(gapButton(d, "prev", "→ " + prevLabel, "These were finished before the day opened: count them toward " + prevLabel));
+        } else {
+          ageCell.textContent = age;
+          ageCell.title = "No export that day, so the opening count passes straight through and there is nothing to confirm.";
+        }
+      }
+      tr.appendChild(ageCell);
+      tr.hidden = i > 0 && !expanded;
+      body.appendChild(tr);
+    });
+
+    var toggle = document.getElementById("dayToggle");
+    if (toggle){
+      var earlier = rows.length - 1;
+      toggle.hidden = earlier < 1;
+      toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      toggle.innerHTML = (expanded ? "Hide earlier days" : "Show " + earlier + " earlier day" + (earlier === 1 ? "" : "s")) +
+        '<span class="caret">' + (expanded ? "▲" : "▼") + "</span>";
+    }
+  }
+
+  function toggleDays(){
+    saveJSON(LS_DAYS_OPEN, !(loadJSON(LS_DAYS_OPEN, false) === true));
+    renderDays(computeStatus(loadJSON(LS_LATEST, null)));
+  }
+
+  // ---------- section collapse ----------
+  // Every section from the Route Map down can be minimised. The control is
+  // added here rather than written into each section's markup, so a new
+  // section only has to be listed below. State is per browser, and a section
+  // is open until the reader closes it.
+  var COLLAPSIBLE = [
+    {id:"lineMapSection", name:"Route Map"},
+    {id:"scheduleSection", name:"Timetable"},
+    {id:"noLeveSection", name:"Without Levequests"},
+    {id:"ledgerSection", name:"Master Ledger"},
+    {id:"rosterSection", name:"Crew Manifest"},
+    {id:"societiesSection", name:"Allied Societies"},
+    {id:"historySection", name:"Progress Line"}
+  ];
+  var LS_COLLAPSED = "eorzeaLine.collapsed";
+
+  function setupCollapsers(){
+    var state = loadJSON(LS_COLLAPSED, {});
+    COLLAPSIBLE.forEach(function(entry){
+      var sec = document.getElementById(entry.id);
+      if (!sec) return;
+      var head = sec.querySelector(".section-head");
+      if (!head) return;
+
+      // Everything after the heading becomes one wrapper that can be hidden.
+      var bodyWrap = document.createElement("div");
+      bodyWrap.className = "section-body";
+      bodyWrap.id = entry.id + "Body";
+      var node = head.nextSibling;
+      while (node){
+        var next = node.nextSibling;
+        bodyWrap.appendChild(node);
+        node = next;
+      }
+      sec.appendChild(bodyWrap);
+
+      sec.classList.add("has-collapse");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "secondary collapse-btn";
+      btn.setAttribute("aria-controls", bodyWrap.id);
+      head.appendChild(btn);
+
+      function apply(collapsed){
+        bodyWrap.hidden = collapsed;
+        sec.classList.toggle("collapsed", collapsed);
+        btn.textContent = collapsed ? "▼" : "▲";
+        btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        btn.setAttribute("aria-label", (collapsed ? "Expand " : "Minimize ") + entry.name);
+        btn.title = (collapsed ? "Expand " : "Minimize ") + entry.name;
+      }
+
+      btn.addEventListener("click", function(){
+        var now = loadJSON(LS_COLLAPSED, {});
+        var collapsed = !(now[entry.id] === true);
+        now[entry.id] = collapsed;
+        saveJSON(LS_COLLAPSED, now);
+        apply(collapsed);
+      });
+
+      apply(state[entry.id] === true);
+    });
+  }
+
+  // Past this many unsplit quests the earliest station is visibly wrong, and only
+  // a fresh character-screen reading can put it right. A dialog rather than an
+  // alert(): it can carry the real numbers, it matches the page, and it does not
+  // block the render. Dismissing records the count it fired at, so the next one
+  // waits for another block of the same size rather than nagging every load.
+  var UNSPLIT_WARN_AT = 20;
+  var LS_UNSPLIT_ACK = "eorzeaLine.unsplitAck";
+  var unsplitWarned = false;
+
+  function maybeWarnUnsplit(assigned, stations){
+    var dlg = document.getElementById("unsplitDialog");
+    if (!dlg || unsplitWarned || typeof dlg.showModal !== "function") return;
+    var ack = Number(loadJSON(LS_UNSPLIT_ACK, 0)) || 0;
+    if (assigned < UNSPLIT_WARN_AT || assigned < ack + UNSPLIT_WARN_AT) return;
+
+    var countEl = document.getElementById("unsplitCount");
+    if (countEl) countEl.textContent = assigned + (assigned === 1 ? " quest" : " quests");
+
+    var stationEl = document.getElementById("unsplitStation");
+    if (stationEl){
+      for (var i=0;i<stations.length;i++){
+        if (stations[i].added > 0){ stationEl.textContent = stations[i].name; break; }
+      }
+    }
+
+    // Recorded when it opens, not when it closes. Being shown is what counts —
+    // and a dialog closed by the Escape key or by shutting the tab fires nothing
+    // reliable to hang this on.
+    unsplitWarned = true;
+    saveJSON(LS_UNSPLIT_ACK, assigned);
+    try{ dlg.showModal(); }catch(e){}
+  }
+
+  // Only worth asking when this import is the first of its service day and the
+  // count has moved since the day opened. Anything else is either already
+  // settled or already attributed.
+  function baselineQuestion(data){
+    var when = Date.parse(data.exported || "");
+    if (isNaN(when)) return null;
+    var q = data.quests || {};
+    var overall = categorySum(q);
+    var dayStart = dayStartAtOrBefore(when);
+    if (when < dayStart) return null;
+
+    var hist = loadJSON(LS_HISTORY, []);
+    var baseline = null, firstInDay = null;
+    for (var i=0;i<hist.length;i++){
+      var t = Date.parse(hist[i].exported);
+      if (isNaN(t)) continue;
+      if (t <= dayStart) baseline = hist[i];
+      else if (t < when) { firstInDay = hist[i]; break; }
+    }
+    if (firstInDay || !baseline) return null;
+
+    var gap = overall - baseline.overall;
+    if (gap <= 0) return null;
+    return {dayStart:dayStart, gap:gap, lastExport:baseline.exported};
+  }
+
+  function askBaseline(q){
+    var dlg = document.getElementById("baselineDialog");
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    var prevLabel = fmtDayLabel(dayStartAtOrBefore(q.dayStart - 1000));
+    document.getElementById("baselineGap").textContent = q.gap + (q.gap === 1 ? " quest" : " quests");
+    document.getElementById("baselineLast").textContent = fmtDateTime(new Date(q.lastExport));
+    document.getElementById("baselineOpen").textContent = fmtDateTime(new Date(q.dayStart));
+    document.getElementById("baselinePrev").textContent = prevLabel;
+
+    function answer(atLogin){
+      dlg.close();
+      assignGap(q, atLogin, "");
+    }
+
+    var yes = document.getElementById("baselineYes");
+    var no = document.getElementById("baselineNo");
+    // Fresh handlers each time: the question carries a different day on each ask.
+    yes.onclick = function(){ answer(true); };
+    no.onclick = function(){ answer(false); };
+    try{ dlg.showModal(); }catch(e){}
+  }
+
+  // The answer to "Was this taken at login?", from the dialog or from an
+  // export that says so itself (sentFor "login", from Merged's Lunar Inbox
+  // module). The decision is kept, and the table can change it later.
+  function assignGap(q, atLogin, why){
+    var prevLabel = fmtDayLabel(dayStartAtOrBefore(q.dayStart - 1000));
+    var a = loadJSON(LS_GAP_ASSIGN, {});
+    a[String(q.dayStart)] = atLogin ? "prev" : "today";
+    saveJSON(LS_GAP_ASSIGN, a);
+    importMsg(why + (atLogin
+      ? q.gap + (q.gap === 1 ? " quest" : " quests") + " counted toward " + prevLabel + "."
+      : q.gap + (q.gap === 1 ? " quest" : " quests") + " counted toward today."), "ok");
+    render();
+  }
+
+  function render(){
+    var snap = loadJSON(LS_LATEST, null);
+    var status = computeStatus(snap);
+    renderHeader(status, snap);
+    renderLedger(snap);
+    renderLineMap(snap);
+    renderSchedule(status);
+    renderNoLeve(status, snap);
+    renderRoster(snap);
+    renderSocieties(snap);
+    renderHistory();
+    renderDays(status);
+    refreshUndoButton();
+    updatePaceClock(status);
+  }
+
+  // A backup is either what Copy backup produced, or a bare list of points.
+  function historyPointsIn(data){
+    if (!data) return null;
+    if (Array.isArray(data)) return data;
+    if (data.kind === "eorzea-line-history" && Array.isArray(data.points)) return data.points;
+    return null;
+  }
+  // Merge, never replace: restoring an old backup must not drop the exports
+  // taken since it was made.
+  function mergeHistory(points){
+    var hist = loadJSON(LS_HISTORY, []);
+    var seen = {}, added = 0;
+    for (var i=0;i<hist.length;i++){ seen[hist[i].exported] = true; }
+    for (var j=0;j<points.length;j++){
+      var p = points[j];
+      if (!p || !p.exported || seen[p.exported]) continue;
+      var v = Number(p.overall);
+      if (!isFinite(v)) continue;
+      hist.push({exported:p.exported, overall:v});
+      seen[p.exported] = true;
+      added++;
+    }
+    hist.sort(function(a,b){ return new Date(a.exported) - new Date(b.exported); });
+    saveJSON(LS_HISTORY, hist);
+    return {added:added, total:hist.length};
+  }
+
+  // Time Memoria fmt 2 is the compact export: job abbreviations, and
+  // societies as "id": [rank, points, needed]. Everything on this page was
+  // written for fmt 1, so fmt 2 is turned back into fmt 1 here and nowhere
+  // else. An export without "fmt" is fmt 1 and passes through untouched. Only
+  // the blocks this page reads are converted.
+  //
+  // fmt 3 (20 Nov 2026) is fmt 2 with each id list written as runs ([a, b] is
+  // every id from a to b). This page reads no id lists, so fmt 3 is converted
+  // exactly like fmt 2.
+  var TM_JOB_NAMES = {
+    PLD:"Paladin", WAR:"Warrior", DRK:"Dark Knight", GNB:"Gunbreaker",
+    WHM:"White Mage", SCH:"Scholar", AST:"Astrologian", SGE:"Sage",
+    MNK:"Monk", DRG:"Dragoon", NIN:"Ninja", SAM:"Samurai", RPR:"Reaper", VPR:"Viper",
+    BRD:"Bard", MCH:"Machinist", DNC:"Dancer",
+    BLM:"Black Mage", SMN:"Summoner", RDM:"Red Mage", PCT:"Pictomancer",
+    BLU:"Blue Mage", BST:"Beastmaster",
+    CRP:"Carpenter", BSM:"Blacksmith", ARM:"Armorer", GSM:"Goldsmith",
+    LTW:"Leatherworker", WVR:"Weaver", ALC:"Alchemist", CUL:"Culinarian",
+    MIN:"Miner", BTN:"Botanist", FSH:"Fisher"
+  };
+  var TM_SOCIETY_NAMES = ["", "Amalj'aa", "Sylphic", "Kobold", "Sahagin", "Ixali", "Vanu", "Vath",
+    "Moogle", "Kojin", "Ananta", "Namazu", "Pixie", "Qitari", "Dwarf", "Arkasodara", "Omicron",
+    "Loporrit", "Pelupelu", "Mamool Ja", "Yok Huy"];
+
+  function normalizeExport(data){
+    if (!data || typeof data !== "object" || (data.fmt !== 2 && data.fmt !== 3)) return data;
+    function renameJobs(block){
+      if (!block || typeof block !== "object") return block;
+      var named = {};
+      Object.keys(block).forEach(function(abbr){ named[TM_JOB_NAMES[abbr] || abbr] = block[abbr]; });
+      return named;
+    }
+    data.combat = renameJobs(data.combat);
+    data.craft = renameJobs(data.craft);
+    data.gather = renameJobs(data.gather);
+    if (data.societies && !Array.isArray(data.societies)){
+      var src = data.societies;
+      data.societies = Object.keys(src).map(Number).sort(function(a,b){ return a - b; }).map(function(id){
+        var v = src[id];
+        return {id:id, name:TM_SOCIETY_NAMES[id] || ("Society " + id), rank:v[0], points:v[1], needed:v[2]};
+      });
+    }
+    return data;
+  }
+
+  // atLogin is true only for an export from the game that says it was taken
+  // at login. A paste passes nothing, so the page asks, as before.
+  function handleImport(text, atLogin){
+    var msg = document.getElementById("importMsg");
+    var data;
+    try{
+      data = normalizeExport(JSON.parse(text));
+    }catch(e){
+      msg.className = "import-msg err";
+      msg.textContent = "That's not valid JSON — check for a truncated paste.";
+      return;
+    }
+    var points = historyPointsIn(data);
+    if (points){
+      var res = mergeHistory(points);
+      msg.className = "import-msg ok";
+      msg.textContent = "Restored " + res.added + " snapshot" + (res.added === 1 ? "" : "s") +
+        " — the history now holds " + res.total + ".";
+      render();
+      return;
+    }
+    if (!data.quests || typeof data.quests !== "object"){
+      msg.className = "import-msg err";
+      msg.textContent = "No “quests” block found — is this an Adventurer's Ledger export?";
+      return;
+    }
+    var pending = baselineQuestion(data);
+    applySnapshot(data);
+    msg.className = "import-msg ok";
+    msg.textContent = "Board updated from export dated " + fmtDateTime(new Date(data.exported || Date.now())) + ".";
+    render();
+    if (pending && atLogin === true) assignGap(pending, true, "Taken at login, from the game. ");
+    else if (pending) askBaseline(pending);
+  }
+
+  document.getElementById("applyBtn").addEventListener("click", function(){
+    handleImport(document.getElementById("jsonInput").value);
+  });
+  document.getElementById("fileInput").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      document.getElementById("jsonInput").value = reader.result;
+      handleImport(reader.result);
+    };
+    reader.readAsText(file);
+  });
+  var LS_BACKUP = "eorzeaLine.backup";
+
+  function importMsg(text, cls){
+    var el = document.getElementById("importMsg");
+    el.className = "import-msg" + (cls ? " " + cls : "");
+    el.textContent = text;
+  }
+
+  function refreshUndoButton(){
+    var btn = document.getElementById("undoClearBtn");
+    if (!btn) return;
+    var backup = loadJSON(LS_BACKUP, null);
+    var count = backup && backup.history ? backup.history.length : 0;
+    btn.hidden = count === 0;
+    btn.textContent = "Undo clear (" + count + " back)";
+  }
+
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    var hist = loadJSON(LS_HISTORY, []);
+    var dlg = document.getElementById("clearDialog");
+    document.getElementById("clearCount").textContent = hist.length + (hist.length === 1 ? " snapshot" : " snapshots");
+    document.getElementById("clearSince").textContent = hist.length
+      ? " going back to " + fmtDateTime(new Date(hist[0].exported))
+      : "";
+    if (dlg && typeof dlg.showModal === "function"){ try{ dlg.showModal(); return; }catch(e){} }
+    // No dialog support: never clear silently, say so and stop.
+    importMsg("This browser cannot show the confirmation, so nothing was cleared.", "err");
+  });
+
+  document.getElementById("clearCancel").addEventListener("click", function(){
+    document.getElementById("clearDialog").close();
+    importMsg("Nothing cleared.");
+  });
+
+  document.getElementById("clearConfirm").addEventListener("click", function(){
+    var hist = loadJSON(LS_HISTORY, []);
+    saveJSON(LS_BACKUP, {
+      when: new Date().toISOString(),
+      history: hist,
+      latest: loadJSON(LS_LATEST, null),
+      overrides: getOverrides()
+    });
+    try{
+      localStorage.removeItem(LS_LATEST);
+      localStorage.removeItem(LS_HISTORY);
+      localStorage.removeItem(LS_OVERRIDES);
+    }catch(e){}
+    document.getElementById("clearDialog").close();
+    importMsg("Cleared " + hist.length + " snapshot" + (hist.length === 1 ? "" : "s") + ". Undo is available until you clear again.", "ok");
+    render();
+    refreshUndoButton();
+  });
+
+  document.getElementById("undoClearBtn").addEventListener("click", function(){
+    var backup = loadJSON(LS_BACKUP, null);
+    if (!backup || !backup.history){ refreshUndoButton(); return; }
+    var res = mergeHistory(backup.history);
+    if (backup.latest) saveJSON(LS_LATEST, backup.latest);
+    if (backup.overrides) saveJSON(LS_OVERRIDES, backup.overrides);
+    importMsg("Restored " + res.total + " snapshot" + (res.total === 1 ? "" : "s") + ".", "ok");
+    render();
+  });
+
+  document.getElementById("copyBackupBtn").addEventListener("click", function(){
+    var hist = loadJSON(LS_HISTORY, []);
+    if (!hist.length){ importMsg("No history to back up yet.", "err"); return; }
+    var text = JSON.stringify({kind:"eorzea-line-history", exported:new Date().toISOString(), points:hist});
+    function fallback(){
+      // Clipboard blocked: put it where it can be copied by hand instead.
+      document.getElementById("jsonInput").value = text;
+      importMsg("Clipboard unavailable — the backup is in the box above, copy it from there.", "ok");
+    }
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){
+          importMsg("Copied a backup of " + hist.length + " snapshots. Paste it back here to restore.", "ok");
+        }, fallback);
+      } else { fallback(); }
+    }catch(e){ fallback(); }
+  });
+
+  var dayToggleBtn = document.getElementById("dayToggle");
+  if (dayToggleBtn){
+    dayToggleBtn.addEventListener("click", toggleDays);
+  }
+
+  function updateCountdown(){
+    var el = document.getElementById("countdownValue");
+    var target = new Date(TARGET_INSTANT);
+    var diff = target.getTime() - Date.now();
+    if (diff <= 0){
+      el.textContent = "Departed";
+      return;
+    }
+    var totalSeconds = Math.floor(diff / 1000);
+    var days = Math.floor(totalSeconds / 86400);
+    var hours = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+    function pad(n){ return n < 10 ? "0" + n : String(n); }
+    el.textContent = days + "d " + pad(hours) + "h " + pad(minutes) + "m " + pad(seconds) + "s";
+  }
+
+  // Same slot-boundary trick as Time Memoria's Ocean Fishing boarding clock
+  // (Math.floor(now / interval) * interval), but the interval is derived
+  // live from the required pace instead of a fixed real-world schedule.
+  function updatePaceClock(status){
+    var el = document.getElementById("paceClockValue");
+    var sub = document.getElementById("paceClockSub");
+    if (!el) return;
+    status = status || computeStatus(loadJSON(LS_LATEST, null));
+
+    if (!status.hasSnap || !status.requiredPace || status.requiredPace <= 0){
+      el.textContent = "—";
+      sub.textContent = status.hasSnap ? "target already met" : "import an export to start the clock";
+      return;
+    }
+
+    var intervalMs = 86400000 / status.requiredPace;
+    var t = Date.now();
+    var slotStart = Math.floor(t / intervalMs) * intervalMs;
+    var next = slotStart + intervalMs;
+    var totalSeconds = Math.max(0, Math.floor((next - t) / 1000));
+    var m = Math.floor(totalSeconds / 60), s = totalSeconds % 60;
+    el.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    sub.textContent = status.requiredPace.toFixed(1) + "/day · " + fmtPerQuest(status.requiredPace);
+  }
+
+  // The banner counts down to the start of the next outage, then to its
+  // scheduled end. With no outage pending it counts down to the next Eastern
+  // clock change instead, without the warning colours, and it disappears once
+  // neither is left.
+  function updateOutage(){
+    var row = document.getElementById("outageRow");
+    if (!row) return;
+    var t = Date.now(), next = null;
+    for (var i=0;i<OUTAGES.length;i++){
+      var o = OUTAGES[i];
+      var a = Date.parse(o.from), b = Date.parse(o.to);
+      if (b > t && (!next || a < next.a)) next = {a:a, b:b, what:o.what};
+    }
+    function pad(n){ return n < 10 ? "0" + n : String(n); }
+    function span(diff){
+      var totalSeconds = Math.max(0, Math.floor(diff / 1000));
+      var days = Math.floor(totalSeconds / 86400);
+      var hours = Math.floor((totalSeconds % 86400) / 3600);
+      var minutes = Math.floor((totalSeconds % 3600) / 60);
+      var seconds = totalSeconds % 60;
+      return (days ? days + "d " : "") + pad(hours) + "h " + pad(minutes) + "m " + pad(seconds) + "s";
+    }
+
+    if (!next){
+      var change = null;
+      for (var j=0;j<CLOCK_CHANGES.length;j++){
+        var c = Date.parse(CLOCK_CHANGES[j].at);
+        if (c > t && (!change || c < change.at)) change = {at:c, label:CLOCK_CHANGES[j].label, what:CLOCK_CHANGES[j].what};
+      }
+      if (!change){ row.hidden = true; return; }
+      row.hidden = false;
+      row.classList.remove("outage");
+      document.getElementById("outageLabel").textContent = change.label;
+      document.getElementById("outageValue").textContent = span(change.at - t);
+      document.getElementById("outageSub").textContent = change.what + " · " + fmtDateTime(new Date(change.at));
+      return;
+    }
+    row.hidden = false;
+    row.classList.add("outage");
+
+    var during = t >= next.a;
+    document.getElementById("outageLabel").textContent = during ? "Game down · back in" : "No game access in";
+    document.getElementById("outageValue").textContent = span((during ? next.b : next.a) - t);
+    document.getElementById("outageSub").textContent = next.what + " · " +
+      fmtDateTime(new Date(next.a)) + " → " + fmtDateTime(new Date(next.b)) +
+      (during ? " (scheduled end; can run longer)" : " · " + Math.round((next.b - next.a) / 3600000) + " h");
+  }
+
+  // ---------- updates from the game ----------
+  // The page moved from a claude.ai artifact to legendmemoria.org/lunar on
+  // 13 Dec 2026 (UTC), because an artifact page cannot call another host. Here
+  // it shares Pandora Lunar's browser storage: it reads the character's share
+  // and plugin key from Lunar's "ledger-data" and never writes that key.
+  // Merged's Lunar Inbox module sends the export at login, every hour and at
+  // logout, and its "sentFor" field names which.
+  //
+  // The share-inbox function allows 12 calls an hour per address, shared with
+  // the plugin and with Lunar. So this page checks when it opens, when the tab
+  // comes back into view, and every 20 minutes while it is in view, and never
+  // more than once in 15 minutes unless "Check the game now" is clicked.
+  var LS_INBOX = "eorzeaLine.inbox";
+  var INBOX_GAP_MS = 15 * 60000;
+  var INBOX_EVERY_MS = 20 * 60000;
+  var inboxBusy = false;
+
+  function inboxStatus(text, cls){
+    var el = document.getElementById("inboxStatus");
+    el.className = "import-msg" + (cls ? " " + cls : "");
+    el.textContent = text;
+  }
+
+  // The character in Lunar with a plugin key; the active one first.
+  function lunarCharacter(){
+    var raw;
+    try{ raw = JSON.parse(localStorage.getItem("ledger-data") || "null"); }catch(e){ raw = null; }
+    if (!raw || !Array.isArray(raw.chars)) return null;
+    var ready = raw.chars.filter(function(c){
+      var s = c && c.share;
+      return s && s.pluginKey && s.ownerKey && s.isPermanent && !s.autoStopped;
+    });
+    var active = ready.filter(function(c){ return c.id === raw.activeId; });
+    return active[0] || ready[0] || null;
+  }
+
+  function sameName(a, b){
+    return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  }
+
+  function showInboxState(st){
+    var parts = [];
+    if (st.newest) parts.push("newest export " + fmtDateTime(new Date(st.newest.dataAsOf)) +
+      (st.newest.sentFor ? " (" + st.newest.sentFor + ")" : ""));
+    if (st.checkedAt) parts.push("checked " + fmtDateTime(new Date(st.checkedAt)));
+    inboxStatus("Updates from the game: " + (parts.length ? parts.join(" · ") : "on") + ".");
+  }
+
+  async function checkInbox(force){
+    if (inboxBusy) return;
+    if (typeof LunarShare === "undefined" || typeof LunarShare.getInbox !== "function"){
+      inboxStatus("Updates from the game are not available on this copy of the page.");
+      return;
+    }
+    var c = lunarCharacter();
+    if (!c){
+      inboxStatus("Updates from the game: off. To turn them on, make a plugin key in Pandora Lunar (Share frame) in this browser.");
+      return;
+    }
+    var st = loadJSON(LS_INBOX, {});
+    if (!force && st.checkedAt && Date.now() - Date.parse(st.checkedAt) < INBOX_GAP_MS){
+      showInboxState(st);
+      return;
+    }
+
+    inboxBusy = true;
+    inboxStatus("Updates from the game: checking…");
+    try{
+      var r = await LunarShare.getInbox(c.share);
+      st.checkedAt = new Date().toISOString();
+      saveJSON(LS_INBOX, st);
+      if (!r.hasKey){
+        inboxStatus("The server has no plugin key for this code. Make a plugin key in Pandora Lunar to turn updates on again.", "err");
+        return;
+      }
+      if (!r.export){ inboxStatus("Updates from the game: on. No export has arrived yet."); return; }
+
+      var ex = r.export, p = ex.payload;
+      st.newest = {dataAsOf: ex.dataAsOf, sentFor: (p && p.sentFor) || null};
+      saveJSON(LS_INBOX, st);
+
+      // Already on the board: merged before, or a pasted export is as new.
+      var asOf = Date.parse(ex.dataAsOf);
+      var latest = loadJSON(LS_LATEST, null);
+      var have = latest ? Date.parse(latest.exported) : NaN;
+      if ((st.mergedAsOf && asOf <= Date.parse(st.mergedAsOf)) || (!isNaN(have) && asOf <= have)){
+        showInboxState(st);
+        return;
+      }
+      if (!p || p.source !== "time-memoria" || !p.quests){
+        inboxStatus("The newest export from the game is not a Tales of Milestones export. Nothing was added.", "err");
+        return;
+      }
+      if (!sameName(p.name, c.name)){
+        inboxStatus("The newest export from the game is for " + p.name + ", not " + c.name + ". Nothing was added.", "err");
+        return;
+      }
+
+      handleImport(JSON.stringify(p), p.sentFor === "login");
+      st.mergedAsOf = ex.dataAsOf;
+      saveJSON(LS_INBOX, st);
+      showInboxState(st);
+    }catch(e){
+      inboxStatus("Could not check for updates from the game: " + (e && e.message ? e.message : e), "err");
+    }finally{
+      inboxBusy = false;
+    }
+  }
+
+  document.getElementById("inboxCheckBtn").addEventListener("click", function(){ checkInbox(true); });
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") checkInbox(false);
+  });
+  setInterval(function(){
+    if (document.visibilityState === "visible") checkInbox(false);
+  }, INBOX_EVERY_MS);
+
+  setupCollapsers();
+  render();
+  checkInbox(false);
+  updateCountdown();
+  updateOutage();
+  setInterval(function(){
+    updateCountdown();
+    updatePaceClock();
+    updateDropPill(computeStatus(loadJSON(LS_LATEST, null)));
+    updateOutage();
+  }, 1000);
+})();
+</script>
+
+</body></html>
