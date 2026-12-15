@@ -2749,6 +2749,35 @@
     inboxStatus("Updates from the game: " + (parts.length ? parts.join(" · ") : "on") + ".");
   }
 
+  // The inbox keeps only the newest export, so exports sent while this page
+  // was closed are lost to it. Merged's exports carry "trail": the time and
+  // quest counts of the exports taken before, oldest first. Each point this
+  // history does not have is added, as a pasted export would add it. Only
+  // points older than the export itself count. On 14 Dec 2026 a missed logout
+  // export put 2 quests on the wrong day; this is the fix.
+  function mergeTrail(p){
+    if (!p || !Array.isArray(p.trail)) return 0;
+    var until = Date.parse(p.exported || "");
+    if (isNaN(until)) return 0;
+    var hist = loadJSON(LS_HISTORY, []);
+    var seen = {}, added = 0;
+    for (var i=0;i<hist.length;i++){ seen[hist[i].exported] = true; }
+    for (var j=0;j<p.trail.length;j++){
+      var t = p.trail[j];
+      if (!t || typeof t.exported !== "string" || seen[t.exported]) continue;
+      var when = Date.parse(t.exported);
+      if (isNaN(when) || when >= until || !t.quests || typeof t.quests !== "object") continue;
+      hist.push({exported:t.exported, overall:categorySum(t.quests), leve:Number(t.quests.leve) || 0});
+      seen[t.exported] = true;
+      added++;
+    }
+    if (added){
+      hist.sort(function(a,b){ return new Date(a.exported) - new Date(b.exported); });
+      saveJSON(LS_HISTORY, hist);
+    }
+    return added;
+  }
+
   async function checkInbox(force){
     if (inboxBusy) return;
     if (typeof LunarShare === "undefined" || typeof LunarShare.getInbox !== "function"){
@@ -2801,7 +2830,14 @@
         return;
       }
 
+      // The missed exports first, so the gap question below sees them.
+      var trailAdded = mergeTrail(p);
       handleImport(JSON.stringify(p), p.sentFor === "login");
+      if (trailAdded > 0){
+        var im = document.getElementById("importMsg");
+        im.textContent += " " + trailAdded + " earlier export" + (trailAdded === 1 ? "" : "s") +
+          " from the game added to the history.";
+      }
       st.mergedAsOf = ex.dataAsOf;
       saveJSON(LS_INBOX, st);
       showInboxState(st);
