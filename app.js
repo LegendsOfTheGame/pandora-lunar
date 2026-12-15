@@ -6781,8 +6781,10 @@ async function checkInboxFor(c, force){
   if(!force && sh.inboxCheckedAt && Date.now() - Date.parse(sh.inboxCheckedAt) < INBOX_CHECK_GAP_MS) return;
   const s = shareState(c.id);
 
-  const r = await LunarShare.getInbox(sh);
+  // Recorded before the call: a check that fails still counts, so the
+  // background tick does not retry every 5 minutes against the rate limit.
   sh.inboxCheckedAt = new Date().toISOString();
+  const r = await LunarShare.getInbox(sh);
   if(!r.hasKey){
     INBOX_FIELDS.forEach(k => delete sh[k]);
     s.error = 'The server has no plugin key for this code, so updates from the game are off. Make a plugin key to turn them on again.';
@@ -6821,16 +6823,50 @@ async function checkInboxFor(c, force){
   renderShare(c.id);
 }
 
-/* At page open: every character with a plugin key, one at a time. */
+/* At page open, on return to the tab, and once an hour in the background:
+   every character with a plugin key, one at a time. One run at a time. */
+let inboxRunning = false;
 async function checkAllInboxes(){
-  if(viewingShare() || !inboxOn()) return;
-  for(const c of DATA.chars){
-    try{ await checkInboxFor(c, false); }
-    catch(e){
-      shareState(c.id).error = 'Could not check for updates from the game: ' + (e.message || e);
-      renderShare(c.id);
+  if(viewingShare() || !inboxOn() || inboxRunning) return;
+  inboxRunning = true;
+  try{
+    for(const c of DATA.chars){
+      try{ await checkInboxFor(c, false); }
+      catch(e){
+        shareState(c.id).error = 'Could not check for updates from the game: ' + (e.message || e);
+        renderShare(c.id);
+      }
     }
-  }
+  }finally{ inboxRunning = false; }
+}
+
+/* Merged sends an export every hour, so an open tab checks once an hour, also
+   while it is hidden (browsers slow hidden timers to about once a minute,
+   which is enough). A merge rebuilds the pages, so it waits while someone is
+   typing or the import dialog is open; the 5-minute tick tries again. Calls
+   per hour stay low: the server allows 12 per address, shared with the Eorzea
+   Line page and the plugin. A closed or discarded tab checks when it opens. */
+const INBOX_BACKGROUND_EVERY_MS = 60 * 60 * 1000;
+function inboxUserBusy(){
+  const a = document.activeElement;
+  if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
+  const dlg = document.getElementById('tm-import-panel');
+  return !!(dlg && dlg.open);
+}
+function inboxBackgroundDue(){
+  return DATA.chars.some(c => {
+    const sh = c.share;
+    if(!sh || !sh.pluginKey || !sh.isPermanent || sh.autoStopped) return false;
+    return !sh.inboxCheckedAt || Date.now() - Date.parse(sh.inboxCheckedAt) >= INBOX_BACKGROUND_EVERY_MS;
+  });
+}
+function startInboxBackground(){
+  if(viewingShare() || !inboxOn()) return;
+  setInterval(() => { if(inboxBackgroundDue() && !inboxUserBusy()) checkAllInboxes(); }, 5 * 60 * 1000);
+  // Back to the tab: check if the last check is 5 minutes old or more.
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden && !inboxUserBusy()) checkAllInboxes();
+  });
 }
 
 /* ---------- Time Memoria import ---------- */
@@ -7520,6 +7556,8 @@ function applyTmImport(){
   // A Tales of Milestones import reloads the page, so changes made before the
   // reload are uploaded from here.
   scheduleAutoShare();
-  // Updates from the game: merge a new export from the share inbox.
+  // Updates from the game: merge a new export from the share inbox, now and
+  // then once an hour, also in a hidden tab.
   checkAllInboxes();
+  startInboxBackground();
 })();
